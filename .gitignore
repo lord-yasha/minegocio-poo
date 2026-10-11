@@ -1,0 +1,4 @@
+# Archivos generados al compilar
+bin/
+out/
+*.class
