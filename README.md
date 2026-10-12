@@ -18,13 +18,20 @@ utilizando una tienda/repostería como caso de ejemplo.
 
 ## Estado actual
 
-Configuración inicial del proyecto.
+Primera versión de la clase Producto implementada.
 
-Actualmente, el programa muestra en consola:
-"BarrioApp inicia correctamente."
+Incluye:
+- Atributos privados y constructor con validación.
+- Consulta de los datos mediante getters.
+- Descripción del producto mediante toString().
+- Consulta de disponibilidad.
+- Reposición de existencias con validación.
+- Cambio de precio con validación.
 
-Las funcionalidades del negocio todavía están pendientes
-de implementación.
+Main ejecuta una demostración con dos productos y comprueba
+operaciones válidas y rechazos de cantidades y precios inválidos.
+
+El menú y las demás funcionalidades del negocio están pendientes.
 
 ## Herramientas
 
