@@ -2,7 +2,6 @@ public class Detalle_pedido {
     //Atributos de la clase
     private Producto producto;
     private int cantidad;
-    private int subtotal= cantidad* (int)producto.getPrecioPesos();
     //Constructor
     public Detalle_pedido(Producto producto, int cantidad){
         this.producto= producto;
@@ -15,8 +14,23 @@ public class Detalle_pedido {
     public int getCantidad(){
         return cantidad;
     }
-    public int getSubtotal(){
-        return subtotal;
+    //setter
+    public void setProducto(Producto nuevoProducto){
+        this.producto = nuevoProducto;
     }
-
+    public void setCantidad(int nuevaCantidad){
+        this.cantidad = nuevaCantidad;
+    }
+    //metodo para subtotal
+    public int getSubtotal() {
+        if (producto == null) {
+            return 0;
+        }
+        return (int) producto.getPrecioPesos() * cantidad;
+    }
+    //toString
+    @Override
+    public String toString(){
+        return producto.getNombre() + "     " + cantidad + "     " + producto.getPrecioPesos() + "     " + getSubtotal();
+        }
 }
