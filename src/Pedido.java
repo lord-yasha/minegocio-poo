@@ -13,9 +13,9 @@ public class Pedido {
         }
         this.numero = numero;
         // este this es el atributo, número es el parámetro recibido
-        this detalle1 = null;
-        this detalle2 = null;
-        this detalle3 = null;
+        this.detalle1 = null;
+        this.detalle2 = null;
+        this.detalle3 = null;
         // null significa que aún no hay un detalle en dicho espacio, java lo asigna por defecto, se escribe para referencia
     }
     // estos de abajo son los getters, permiten consultar datos desde otras clases
@@ -52,7 +52,6 @@ public class Pedido {
         } else {
             return false;
         }
-        return false;
         // se ocupan los tres espacios y no se sobreescribe ningún detalle
         
     }
@@ -60,13 +59,13 @@ public class Pedido {
     public long calcularTotal() {
         long total = 0;
         if (detalle1 != null) {
-            total += detalle1.calcularSubtotal();
+            total += detalle1.getSubtotal();
         }
         if (detalle2 != null) {
-            total += detalle2.calcularSubtotal();
+            total += detalle2.getSubtotal();
         }
         if (detalle3 != null) {
-            total += detalle3.calcularSubtotal();
+            total += detalle3.getSubtotal();
         }
         // != null quiere decir que si hay un objeto, para no llamar métodos sobre null
         return total;
@@ -76,7 +75,7 @@ public class Pedido {
     private String describirDetalle(Detalle_pedido detalle) {
         return "\n- " + detalle.getProducto().getNombre()
                 + " - Cantidad: " + detalle.getCantidad()
-                + " - Subtotal: " + detalle.calcularSubtotal();
+                + " - Subtotal: " + detalle.getSubtotal();
         }
 
     @Override

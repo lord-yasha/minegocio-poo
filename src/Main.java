@@ -30,7 +30,28 @@ public class Main {
                 "Unidades de la caja: " + caja.getStock());
     
                 // \n introduce un salto de línea para separar las pruebas.
-System.out.println("\nPRUEBAS DE OPERACIONES");
+
+        // Productos nuevos para hacer una prueba de Pedido.java
+        Producto galletaPedido = new Producto(
+        "PG01", "Galleta individual", 2000, 10);
+
+        Producto cajaPedido = new Producto(
+        "PC01", "Caja de cupcakes", 15000, 2);
+
+        // Se crea el pedido vacío.
+        Pedido pedidoPrueba = new Pedido(1);
+
+        // Se agregan tres galletas y una caja.
+        System.out.println("Agrego galletas? "
+        + pedidoPrueba.agregarDetalle(galletaPedido, 3));
+
+        System.out.println("Agrego caja? "
+        + pedidoPrueba.agregarDetalle(cajaPedido, 1));
+
+        // Muestra el pedido y consulta el total.
+        System.out.println(pedidoPrueba);
+        System.out.println("Total comprobado: $" + pedidoPrueba.calcularTotal());
+        System.out.println("\nPRUEBAS DE OPERACIONES");
 
 // La galleta comienza con 10 unidades.
 // Consultar disponibilidad no debe descontar ninguna.
