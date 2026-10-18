@@ -4,7 +4,6 @@ public class Main{
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
         int opcion;
-        boolean salida = true;
         //inicio de las listas enlazadas (null = lista vacía)
         Cliente primerCliente = null;
         InventarioProductos primerProducto = null;
@@ -512,12 +511,13 @@ public class Main{
                     break;
             }
         } while (opcion != 0);
-        /*String n = scan.nextLine();
+        /*String n= scan.nextLine();
         String num = scan.nextLine();
         String perRes = scan.nextLine();
         String numRes = scan.nextLine();
         Cliente m = new Cliente(n,num,perRes, numRes);
         System.out.println(m);*/
+        scan.close();
     }
 
     //busca un cliente por número, devuelve null si no existe

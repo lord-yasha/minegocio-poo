@@ -71,16 +71,22 @@ public class Cliente{
         }
     }
     
+    //esto sera temporal al no poder usar Array
+    private Cliente siguiente;
+
+        public Cliente getSiguiente() { return siguiente; }
+        public void setSiguiente(Cliente siguiente) { this.siguiente = siguiente; }
+        public static void restarContador() { contadorClientes--; }
+    
     //toString
     @Override
-    public String toString(){
-        if(direccion != null){
-    return "Cliente: " + nombre + "\nNumero: " + numero + "\nPersona de Respaldo: " + personaRespaldo +
-    "\nNum. de Respaldo: " + numeroRespaldo;
+        public String toString() {
+            String texto = "Cliente: " + nombre + "\nNúmero: " + numero
+            + "\nPersona de Respaldo: " + personaRespaldo
+            + "\nNum. de Respaldo: " + numeroRespaldo;
+        if (direccion != null) {
+            texto += "\nDirección: " + direccion;
         }
-        else{
-            return "Cliente: " + nombre + "\nNumero: " + numero + "\nPersona de Respaldo: " + personaRespaldo +
-            "\nNum. de Respaldo: " + numeroRespaldo + direccion;
-        }
+        return texto;
     }
 }
