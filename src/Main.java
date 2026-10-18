@@ -1,63 +1,572 @@
-// Main contiene el punto de entrada del programa.
-public class Main {
+import java.util.Scanner;
 
+public class Main{
     public static void main(String[] args) {
+        Scanner scan = new Scanner(System.in);
+        int opcion;
+        boolean salida = true;
+        //inicio de las listas enlazadas (null = lista vacía)
+        Cliente primerCliente = null;
+        InventarioProductos primerProducto = null;
+        System.out.println("Shielle Pastelería y panadería artesanal");
+        System.out.println("Siempre que aparezca un menú, escriba el número de la opcion correspondiente que esta antes de la opcion \n((#.) con # como el número)");
+        do{
+            System.out.println("\nMENÚ DE OPCIONES");
+            System.out.println("1. PEDIDOS");
+            System.out.println("2. CAJA");
+            System.out.println("3. CLIENTES");
+            System.out.println("4. PRODUCTOS");
+            System.out.println("5. INVENTARIO");
+            System.out.println("6. CALCULAR COSTO");
+            System.out.println("0. Salir");
+            System.out.print("Ingrese una opción: ");
 
-        // Creamos un objeto Producto.
-        // Los argumentos siguen el orden del constructor:
-        // código, nombre, precio en pesos y unidades disponibles.
-        Producto galleta = new Producto(
-                "U01", "Galleta individual", 2000, 10);
+            opcion = scan.nextInt();
+            scan.nextLine();
 
-        // Creamos OTRO objeto de la misma clase.
-        // Tiene sus propios datos, independientes de los de galleta.
-        Producto caja = new Producto(
-                "C01", "Caja de cupcakes", 15000, 2);
+            switch (opcion){
+                case 1:
+                    do{
+                        System.out.println("\nMENÚ DE PEDIDOS");
+                        System.out.println("1. Crear Pedido");
+                        System.out.println("2. Ver Pedidos en Curso");
+                        System.out.println("3. Confirmar Entrega");
+                        System.out.println("4. Cancelar Pedido");
+                        System.out.println("5. Registar Venta Ordinaria");
+                        System.out.println("6. Historial de Ultimos Pedidos");
+                        System.out.println("9. Volver a Menú Anterior");
+                        System.out.println("0. Salir");
+                        System.out.print("Ingrese una opción: ");
 
-        // Mostramos un título.
-        System.out.println("CATALOGO DE PRUEBA");
+                        opcion = scan.nextInt();
+                        scan.nextLine();
 
-        // Al recibir un objeto Producto, println utiliza su toString()
-        // para obtener la descripción que debe mostrar.
-        System.out.println(galleta);
-        System.out.println(caja);
+                        switch (opcion){
+                            case 1: {
+                                System.out.println("\nCrear Pedido...");
+                                if (primerCliente == null) {
+                                    System.out.println("No hay clientes registrados. Regístrelo primero en CLIENTES.");
+                                    break;
+                                }
+                                //se pide el cliente al que pertenece el pedido
+                                System.out.print("Ingrese el número de teléfono del cliente: ");
+                                Cliente clientePedido = buscarCliente(primerCliente, scan.nextLine().trim());
+                                if (clientePedido == null) {
+                                    System.out.println("Cliente no encontrado. Regístrelo primero en CLIENTES.");
+                                    break;
+                                }
+                                System.out.println("Pedido para:\n" + clientePedido);
+                                break;
+                            }
+                            case 2:
+                                break;
+                            case 3:
+                                break;
+                            case 4:
+                                break;
+                            case 5:
+                                break;
+                            case 6:
+                                break;
+                            case 0:
+                                break;
+                            case 9:
+                                opcion = -99;
+                                break;
+                            default:
+                                System.out.println("Opción no válida. Por favor, seleccione una opción del menú.");
+                                break;
+                        }
+                    } while (opcion != 0 && opcion !=-99);
+                    break;
 
-        // También podemos consultar un atributo mediante su getter.
-        System.out.println(
-                "Nombre del primer producto: " + galleta.getNombre());
+                case 2:
+                    do{
+                        System.out.println("\nMENÚ DE CAJA");
+                        System.out.println("1. Ganancias");
+                        System.out.println("2. Info de Productos Vendidos");
+                        System.out.println("3. Info de Compradores");
+                        System.out.println("9. Volver a Menú Anterior");
+                        System.out.println("0. Salir");
+                        System.out.print("Ingrese una opción: ");
 
-        System.out.println(
-                "Unidades de la caja: " + caja.getStock());
-    
-                // \n introduce un salto de línea para separar las pruebas.
-System.out.println("\nPRUEBAS DE OPERACIONES");
+                        opcion = scan.nextInt();
+                        scan.nextLine();
 
-// La galleta comienza con 10 unidades.
-// Consultar disponibilidad no debe descontar ninguna.
-System.out.println("Hay 3 galletas? " + galleta.tieneStock(3));
-System.out.println("Hay 20 galletas? " + galleta.tieneStock(20));
-System.out.println("Stock tras consultar: " + galleta.getStock());
+                        switch (opcion){
+                            case 1:
+                                break;
+                            case 2:
+                                break;
+                            case 3:
+                                break;
+                            case 0:
+                                break;
+                            case 9:
+                                opcion = -99;
+                                break;
+                            default:
+                                System.out.println("Opción no válida. Por favor, seleccione una opción del menú.");
+                                break;
+                        }
+                    } while (opcion != 0 && opcion !=-99);
+                    break;
 
-// Llegan 5 unidades: pasamos de 10 a 15.
-boolean reposicionRealizada = galleta.reponer(5);
-System.out.println("Repuso 5? " + reposicionRealizada);
-System.out.println("Stock tras reponer: " + galleta.getStock());
+                case 3:
+                    do{
+                        System.out.println("\nMENÚ DE CLIENTES");
+                        System.out.println("1. Registrar Nuevo Cliente");
+                        System.out.println("2. Modificar Datos de Cliente");
+                        System.out.println("3. Borrar Cliente");
+                        System.out.println("4. Ver Info de Clientes");
+                        System.out.println("9. Volver a Menú Anterior");
+                        System.out.println("0. Salir");
+                        System.out.print("Ingrese una opción: ");
 
-// Intentamos una operación inválida.
-// El método debe rechazarla y conservar las 15 unidades.
-System.out.println("Repuso -2? " + galleta.reponer(-2));
-System.out.println("Stock tras el rechazo: " + galleta.getStock());
+                        opcion = scan.nextInt();
+                        scan.nextLine();
 
-// Probamos un precio válido y después uno inválido.
-System.out.println("Cambio a $2500? " + galleta.cambiarPrecio(2500));
-System.out.println("Cambio a $0? " + galleta.cambiarPrecio(0));
+                        switch (opcion){
+                            case 1: {
+                                System.out.println("\nAñadir Cliente...");
+                                System.out.print("Ingrese el nombre del cliente: ");
+                                String nombre = scan.nextLine();
+                                System.out.print("Ingrese el número de teléfono: ");
+                                String numero = scan.nextLine().trim();
 
-// El precio final debe ser 2500, porque el cambio a cero se rechazó.
-System.out.println("Precio final: $" + galleta.getPrecioPesos());
+                                //se revisa antes de crear el objeto para no repetir números
+                                if (numero.isBlank()) {
+                                    System.out.println("El número no puede estar vacío.");
+                                    break;
+                                }
+                                if (buscarCliente(primerCliente, numero) != null) {
+                                    System.out.println("Ya existe un cliente con ese número.");
+                                    break;
+                                }
 
-// Modificar la galleta no debe cambiar el otro objeto.
-System.out.println("Stock de la caja: " + caja.getStock());
+                                System.out.print("Ingrese persona de respaldo (opcional/presione enter): ");
+                                String pRespaldo = scan.nextLine();
+                                System.out.print("Ingrese número de respaldo (opcional/presione enter): ");
+                                String nRespaldo = scan.nextLine();
 
+                                System.out.print("¿Desea incluir dirección? (1: Sí / 2: No): ");
+                                int opcDir = scan.nextInt();
+                                scan.nextLine();
+
+                                Cliente nuevoCliente;
+                                if (opcDir == 1) {
+                                    System.out.print("Ingrese la dirección: ");
+                                    String direccion = scan.nextLine();
+                                    System.out.print("Ingrese indicaciones extra del lugar(opcional/presione enter):");
+                                    String indicaciones = scan.nextLine();
+                                    System.out.print("¿Está fuera de cobertura? (1: Sí / 2: No): ");
+                                    boolean lejos = scan.nextInt() == 1;
+                                    scan.nextLine();
+
+                                    Direccion dir;
+                                    if (indicaciones.isBlank()) {
+                                        dir = new Direccion(lejos, direccion);
+                                    } else {
+                                        dir = new Direccion(lejos, direccion, indicaciones);
+                                    }
+                                    nuevoCliente = new Cliente(nombre, numero, pRespaldo, nRespaldo, dir);
+                                    if (nuevoCliente.getDireccion() == null) {
+                                        System.out.println("Aviso: la dirección está fuera de cobertura y no se guardó.");
+                                    }
+                                } else {
+                                    nuevoCliente = new Cliente(nombre, numero, pRespaldo, nRespaldo);
+                                }
+
+                                //el nuevo cliente apunta al que era el primero y pasa a ser el primero
+                                nuevoCliente.setSiguiente(primerCliente);
+                                primerCliente = nuevoCliente;
+                                System.out.println("Acción realizada con éxito.");
+                                break;
+                            }
+                            case 2: {
+                                System.out.print("Número del cliente a modificar: ");
+                                Cliente c = buscarCliente(primerCliente, scan.nextLine().trim());
+                                if (c == null) {
+                                    System.out.println("Cliente no encontrado.");
+                                    break;
+                                }
+                                System.out.println("Deje vacío (enter) lo que no quiera cambiar.");
+
+                                System.out.print("Nuevo nombre: ");
+                                String n = scan.nextLine();
+                                if (!n.isBlank()) c.setNombre(n.trim());
+
+                                System.out.print("Nuevo número: ");
+                                String num = scan.nextLine().trim();
+                                if (!num.isBlank()) {
+                                    if (buscarCliente(primerCliente, num) != null) {
+                                        System.out.println("Ese número ya existe, no se cambió.");
+                                    } else {
+                                        c.setNumero(num);
+                                    }
+                                }
+
+                                System.out.print("Nueva persona de respaldo: ");
+                                String pr = scan.nextLine();
+                                if (!pr.isBlank()) c.setPersonaRespaldo(pr.trim());
+
+                                System.out.print("Nuevo número de respaldo: ");
+                                String nr = scan.nextLine();
+                                if (!nr.isBlank()) c.setNumeroRespaldo(nr.trim());
+
+                                System.out.print("¿Cambiar dirección? (1: Sí / 2: No): ");
+                                int cambiar = scan.nextInt();
+                                scan.nextLine();
+                                if (cambiar == 1) {
+                                    System.out.print("Ingrese la dirección: ");
+                                    String d = scan.nextLine();
+                                    System.out.print("Ingrese indicaciones extra del lugar(opcional/presione enter):");
+                                    String ind = scan.nextLine();
+                                    System.out.print("¿Está fuera de cobertura? (1: Sí / 2: No): ");
+                                    boolean lejos2 = scan.nextInt() == 1;
+                                    scan.nextLine();
+
+                                    if (ind.isBlank()) {
+                                        c.setDireccion(new Direccion(lejos2, d));
+                                    } else {
+                                        c.setDireccion(new Direccion(lejos2, d, ind));
+                                    }
+                                    if (c.getDireccion() == null) {
+                                        System.out.println("Aviso: fuera de cobertura, el cliente quedó sin dirección.");
+                                    }
+                                }
+                                System.out.println("Acción realizada con éxito.");
+                                break;
+                            }
+                            case 3: {
+                                System.out.print("Número del cliente a borrar: ");
+                                String numBorrar = scan.nextLine().trim();
+                                if (buscarCliente(primerCliente, numBorrar) == null) {
+                                    System.out.println("Cliente no encontrado.");
+                                } else {
+                                    primerCliente = eliminarCliente(primerCliente, numBorrar);
+                                    Cliente.restarContador();
+                                    System.out.println("Cliente eliminado.");
+                                }
+                                break;
+                            }
+                            case 4: {
+                                System.out.print("Número a buscar (enter para ver todos): ");
+                                String numVer = scan.nextLine().trim();
+                                if (numVer.isBlank()) {
+                                    if (primerCliente == null) {
+                                        System.out.println("No hay clientes.");
+                                    }
+                                    //se recorre la lista hasta llegar a null
+                                    Cliente actual = primerCliente;
+                                    while (actual != null) {
+                                        System.out.println(actual + "\n---");
+                                        actual = actual.getSiguiente();
+                                    }
+                                    System.out.println("Total de clientes: " + Cliente.getContadorClientes());
+                                } else {
+                                    Cliente encontrado = buscarCliente(primerCliente, numVer);
+                                    System.out.println(encontrado == null ? "Cliente no encontrado." : encontrado);
+                                }
+                                break;
+                            }
+                            case 0:
+                                break;
+                            case 9:
+                                opcion = -99;
+                                break;
+                            default:
+                                System.out.println("Opción no válida. Por favor, seleccione una opción del menú.");
+                                break;
+                        }
+                    }while (opcion != 0 && opcion !=-99);
+                    break;
+
+                case 4:
+                    do {
+                        System.out.println("\nMENÚ DE PRODUCTOS");
+                        System.out.println("1. Consultar menú de productos");
+                        System.out.println("2. Añadir producto");
+                        System.out.println("3. Eliminar producto");
+                        System.out.println("4. Productos de temporada");
+                        System.out.println("9. Volver a Menú Anterior");
+                        System.out.println("0. Regresar al menú principal");
+                        System.out.print("Seleccione una opción: ");
+
+                        opcion = scan.nextInt();
+                        scan.nextLine();
+
+                        switch (opcion) {
+                            case 1: {
+                                if (primerProducto == null) {
+                                    System.out.println("No hay productos registrados.");
+                                }
+                                InventarioProductos actual = primerProducto;
+                                while (actual != null) {
+                                    System.out.println(actual.getProducto() + "\n---");
+                                    actual = actual.getSiguiente();
+                                }
+                                break;
+                            }
+                            case 2: {
+                                System.out.println("\nAñadir Producto...");
+                                System.out.print("Nombre del producto: ");
+                                String nombreProd = scan.nextLine().trim();
+                                if (nombreProd.isBlank()) {
+                                    System.out.println("El nombre no puede estar vacío.");
+                                    break;
+                                }
+                                if (buscarProducto(primerProducto, nombreProd) != null) {
+                                    System.out.println("Ya existe un producto con ese nombre.");
+                                    break;
+                                }
+                                System.out.print("Código (opcional/presione enter): ");
+                                String codigo = scan.nextLine();
+                                System.out.print("Precio en pesos: ");
+                                long precio = scan.nextLong();
+                                scan.nextLine();
+                                if (precio < 0) {
+                                    System.out.println("El precio no puede ser negativo.");
+                                    break;
+                                }
+                                System.out.print("Descripción (opcional/presione enter): ");
+                                String descripcion = scan.nextLine().trim();
+                                if (descripcion.isBlank()) descripcion = "N/A";
+                                System.out.print("¿Es de temporada? (1: Sí / 2: No): ");
+                                boolean temporada = scan.nextInt() == 1;
+                                scan.nextLine();
+                                System.out.print("Cantidad inicial en inventario: ");
+                                int cantidadInicial = scan.nextInt();
+                                scan.nextLine();
+                                if (cantidadInicial < 0) {
+                                    System.out.println("La cantidad no puede ser negativa.");
+                                    break;
+                                }
+
+                                Producto nuevoProducto = new Producto(nombreProd, codigo, precio, descripcion, temporada);
+                                InventarioProductos nuevoInv = new InventarioProductos(nuevoProducto, cantidadInicial);
+                                //igual que con clientes: el nuevo pasa a ser el primero
+                                nuevoInv.setSiguiente(primerProducto);
+                                primerProducto = nuevoInv;
+                                System.out.println("Acción realizada con éxito.");
+                                break;
+                            }
+                            case 3: {
+                                System.out.print("Nombre del producto a eliminar: ");
+                                String nombreBorrar = scan.nextLine().trim();
+                                if (buscarProducto(primerProducto, nombreBorrar) == null) {
+                                    System.out.println("Producto no encontrado.");
+                                } else {
+                                    primerProducto = eliminarProducto(primerProducto, nombreBorrar);
+                                    System.out.println("Producto eliminado.");
+                                }
+                                break;
+                            }
+                            case 4: {
+                                boolean hayTemporada = false;
+                                InventarioProductos actual = primerProducto;
+                                while (actual != null) {
+                                    if (actual.getProducto().isEsTemporada()) {
+                                        System.out.println(actual.getProducto() + "\n---");
+                                        hayTemporada = true;
+                                    }
+                                    actual = actual.getSiguiente();
+                                }
+                                if (!hayTemporada) {
+                                    System.out.println("No hay productos de temporada.");
+                                }
+                                break;
+                            }
+                            case 0:
+                                System.out.println("Regresando al menú principal...");
+                                break;
+                            case 9:
+                                opcion = -99;
+                                break;
+                            default:
+                                System.out.println("Opción no válida. Por favor, seleccione una opción del menú.");
+                                break;
+                        }
+                    }while (opcion != 0 && opcion !=-99);
+                    break;
+
+                case 5:
+                    do {
+                        System.out.println("\nMENÚ DE INVENTARIO");
+                        System.out.println("1. Inventario de productos");
+                        System.out.println("2. Inventario de materia prima");
+                        System.out.println("9. Volver a Menú Anterior");
+                        System.out.println("0. Regresar al menú principal");
+                        System.out.print("Seleccione una opción: ");
+
+                        opcion = scan.nextInt();
+                        scan.nextLine();
+
+                        switch (opcion) {
+                            case 1:
+                                do {
+                                    System.out.println("\nINVENTARIO DE PRODUCTOS");
+                                    System.out.println("1. Consultar inventario");
+                                    System.out.println("2. Añadir inventario");
+                                    System.out.println("3. Restar inventario");
+                                    System.out.println("9. Volver a Menú Anterior");
+                                    System.out.println("0. Regresar al menú principal");
+                                    System.out.print("Seleccione una opción: ");
+
+                                    opcion = scan.nextInt();
+                                    scan.nextLine();
+
+                                    switch (opcion) {
+                                        case 1: {
+                                            System.out.println("Consultar Inventario ---");
+                                            System.out.print("Nombre del producto (enter para ver todos): ");
+                                            String nombreConsulta = scan.nextLine().trim();
+                                            if (nombreConsulta.isBlank()) {
+                                                if (primerProducto == null) {
+                                                    System.out.println("No hay productos registrados.");
+                                                }
+                                                InventarioProductos actual = primerProducto;
+                                                while (actual != null) {
+                                                    actual.consultarExistencias();
+                                                    System.out.println("---");
+                                                    actual = actual.getSiguiente();
+                                                }
+                                            } else {
+                                                InventarioProductos inv = buscarProducto(primerProducto, nombreConsulta);
+                                                if (inv == null) {
+                                                    System.out.println("Producto no encontrado.");
+                                                } else {
+                                                    inv.consultarExistencias();
+                                                }
+                                            }
+                                            break;
+                                        }
+                                        case 2: {
+                                            System.out.println("Añadir Inventario");
+                                            System.out.print("Nombre del producto: ");
+                                            InventarioProductos invSumar = buscarProducto(primerProducto, scan.nextLine());
+                                            if (invSumar == null) {
+                                                System.out.println("Producto no encontrado.");
+                                                break;
+                                            }
+                                            System.out.print("Cantidad a añadir: ");
+                                            int cantSumar = scan.nextInt();
+                                            scan.nextLine();
+                                            invSumar.agregarStock(cantSumar);
+                                            break;
+                                        }
+                                        case 3: {
+                                            System.out.println("Restar Inventario");
+                                            System.out.print("Nombre del producto: ");
+                                            InventarioProductos invRestar = buscarProducto(primerProducto, scan.nextLine());
+                                            if (invRestar == null) {
+                                                System.out.println("Producto no encontrado.");
+                                                break;
+                                            }
+                                            System.out.print("Cantidad a restar: ");
+                                            int cantRestar = scan.nextInt();
+                                            scan.nextLine();
+                                            invRestar.restarStock(cantRestar);
+                                            break;
+                                        }
+                                        case 0:
+                                            System.out.println("Regresando al menú principal...");
+                                            break;
+                                        case 9:
+                                            opcion = -99;
+                                            break;
+                                        default:
+                                            System.out.println("Opción no válida. Por favor, seleccione una opción del menú.");
+                                            break;
+                                    }
+                                } while (opcion != 0 && opcion != -99);
+                                if (opcion == -99) {
+                                    opcion = -1;
+                                }
+                                break;
+                            case 2:
+                                System.out.println("Opción en proceso(a futuro), regresando...");
+                                break;
+                            case 0:
+                                System.out.println("Regresando al menú principal...");
+                                break;
+                            case 9:
+                                opcion = -99;
+                                break;
+                            default:
+                                System.out.println("Opción no válida. Por favor, seleccione una opción del menú.");
+                                break;
+                        }
+                    } while (opcion != 0 && opcion != -99);
+                    break;
+
+                case 6:
+                    System.out.println("Opcion en proceso(a futuro), regresando al menú...");
+                    break;
+
+                case 0:
+                    System.out.println("Saliendo del sistema...");
+                    break;
+                default:
+                    System.out.println("Opción no válida. Por favor, seleccione una opción del menú.");
+                    break;
             }
-    
-}   
+        } while (opcion != 0);
+        /*String n = scan.nextLine();
+        String num = scan.nextLine();
+        String perRes = scan.nextLine();
+        String numRes = scan.nextLine();
+        Cliente m = new Cliente(n,num,perRes, numRes);
+        System.out.println(m);*/
+    }
+
+    //busca un cliente por número, devuelve null si no existe
+    static Cliente buscarCliente(Cliente primero, String numero) {
+        Cliente a = primero;
+        while (a != null) {
+            if (a.getNumero().equals(numero)) return a;
+            a = a.getSiguiente();
+        }
+        return null;
+    }
+
+    //quita un cliente de la lista y devuelve el (posiblemente nuevo) primero
+    static Cliente eliminarCliente(Cliente primero, String numero) {
+        if (primero == null) return null;
+        if (primero.getNumero().equals(numero)) return primero.getSiguiente();
+        Cliente a = primero;
+        while (a.getSiguiente() != null) {
+            if (a.getSiguiente().getNumero().equals(numero)) {
+                a.setSiguiente(a.getSiguiente().getSiguiente());
+                return primero;
+            }
+            a = a.getSiguiente();
+        }
+        return primero;
+    }
+
+    //busca un producto por nombre (sin importar mayúsculas)
+    static InventarioProductos buscarProducto(InventarioProductos primero, String nombre) {
+        InventarioProductos a = primero;
+        while (a != null) {
+            if (a.getProducto().getNombre().equalsIgnoreCase(nombre.trim())) return a;
+            a = a.getSiguiente();
+        }
+        return null;
+    }
+
+    //quita un producto de la lista y devuelve el (posiblemente nuevo) primero
+    static InventarioProductos eliminarProducto(InventarioProductos primero, String nombre) {
+        if (primero == null) return null;
+        if (primero.getProducto().getNombre().equalsIgnoreCase(nombre.trim())) return primero.getSiguiente();
+        InventarioProductos a = primero;
+        while (a.getSiguiente() != null) {
+            if (a.getSiguiente().getProducto().getNombre().equalsIgnoreCase(nombre.trim())) {
+                a.setSiguiente(a.getSiguiente().getSiguiente());
+                return primero;
+            }
+            a = a.getSiguiente();
+        }
+        return primero;
+    }
+}
