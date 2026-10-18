@@ -511,7 +511,7 @@ public class Main{
                     break;
             }
         } while (opcion != 0);
-        /*String n = scan.nextLine();
+        /*String n= scan.nextLine();
         String num = scan.nextLine();
         String perRes = scan.nextLine();
         String numRes = scan.nextLine();

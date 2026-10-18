@@ -56,7 +56,7 @@ public class InventarioProductos {
         System.out.println("Unidades disponibles: " + cantidadExistente);
     }
     
-    //temporal antes de arrays
+    //temporal antes de array
     private InventarioProductos siguiente;
 
         public InventarioProductos getSiguiente() { return siguiente; }

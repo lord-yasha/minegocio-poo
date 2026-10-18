@@ -1,4 +1,3 @@
-//va a cliente, pero cliente puede existir sin el
 public class Direccion{
     
     //atributos

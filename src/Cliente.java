@@ -71,7 +71,7 @@ public class Cliente{
         }
     }
     
-    //esto sera temporal al no poder usar Arrays
+    //esto sera temporal al no poder usar Array
     private Cliente siguiente;
 
         public Cliente getSiguiente() { return siguiente; }

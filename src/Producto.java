@@ -8,7 +8,7 @@ public class Producto {
 
     //constructor
     public Producto(String nombre, String codigo, long precioPesos, String descripcion, boolean esTemporada) {
-        // Validaciones de código y nombre usando isBlank()
+        //validaciones de código y nombre usando isBlank()
         if (nombre == null || nombre.isBlank()) {
             throw new IllegalArgumentException("El nombre del producto no puede estar vacío.");
         }
