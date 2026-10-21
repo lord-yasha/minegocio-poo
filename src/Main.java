@@ -7,6 +7,14 @@ public class Main{
         //inicio de las listas enlazadas (null = lista vacía)
         Cliente primerCliente = null;
         InventarioProductos primerProducto = null;
+
+        Pedido pedidoActual = null;
+        // Mantiene el pedido al volver a mostrar el menú
+        int numeroPedido = 1;
+        // número que se asigna al siguiente pedido creado
+        Caja caja = new Caja();
+        // crea una sola caja antes del bucle principal, eso conserva las ventas mientras corre el programa
+
         System.out.println("Shielle Pastelería y panadería artesanal");
         System.out.println("Siempre que aparezca un menú, escriba el número de la opcion correspondiente que esta antes de la opcion \n((#.) con # como el número)");
         do{
@@ -33,6 +41,8 @@ public class Main{
                         System.out.println("4. Cancelar Pedido");
                         System.out.println("5. Registar Venta Ordinaria");
                         System.out.println("6. Historial de Ultimos Pedidos");
+                        System.out.println("7. Añadir producto al pedido");
+                        System.out.println("8. Cobrar pedido");
                         System.out.println("9. Volver a Menú Anterior");
                         System.out.println("0. Salir");
                         System.out.print("Ingrese una opción: ");
@@ -43,6 +53,12 @@ public class Main{
                         switch (opcion){
                             case 1: {
                                 System.out.println("\nCrear Pedido...");
+                                
+                                if (pedidoActual != null) {
+                                    // por ahora se maneja un pedido a la vez
+                                    System.out.println("Ya existe un pedido en curso, consúltelo en la opción 2.");
+                                    break; 
+                                }
                                 if (primerCliente == null) {
                                     System.out.println("No hay clientes registrados. Regístrelo primero en CLIENTES.");
                                     break;
@@ -54,10 +70,24 @@ public class Main{
                                     System.out.println("Cliente no encontrado. Regístrelo primero en CLIENTES.");
                                     break;
                                 }
-                                System.out.println("Pedido para:\n" + clientePedido);
+                                // System.out.println("Pedido para:\n" + clientePedido);
+                                pedidoActual = new Pedido(numeroPedido, clientePedido);
+                                // Crea el pedido y lo guarda en la variable declarada antes del bucle
+                                numeroPedido++;
+                                // actualiza el número de pedido para un nuevo pedido
+                                System.out.println("Pedido #" + pedidoActual.getNumero() + " ha sido creado.");
+                                System.out.println("Cliente: " + pedidoActual.getCliente().getNombre());
+                                System.out.println("No hay productos aún");
                                 break;
                             }
                             case 2:
+                                if (pedidoActual == null ) {
+                                    System.out.println("No hay pedidos abiertos");
+                                } else {
+                                    System.out.println("Cliente: " + pedidoActual.getCliente().getNombre());
+                                    System.out.println(pedidoActual);
+                                    // println usa toString de Pedido
+                                }
                                 break;
                             case 3:
                                 break;
@@ -67,6 +97,95 @@ public class Main{
                                 break;
                             case 6:
                                 break;
+                            case 7: {
+                                if (pedidoActual == null) {
+                                    // nose pueden añadir productos si no hay un pedido
+                                    System.out.println("No hay un pedido creado!, debe crearse un pedido primero");
+                                    break;
+                                }
+
+                                if (pedidoActual.isPagado()) {
+                                    // no se pueden añadir productos a un pedido ya pagado
+                                    System.out.println("El pedido ya ha sido pagado, no se pueden añadir productos.");
+                                    break;
+                                }
+
+                                System.out.print("Nombre del producto: ");
+                                InventarioProductos inventario = buscarProducto(primerProducto, scan.nextLine().trim());
+                                // busca por nombre en el inventario
+                                if (inventario == null) {
+                                    System.out.println("Producto no encontrado en inventario.");
+                                    break;
+                                }
+
+                                System.out.print("Cantidad a añadir: ");
+
+                                if (!scan.hasNextInt()) {
+                                    // verifica que solo se escriban números en la cantidad y no letras
+                                    scan.nextLine();
+                                    // descarta si se ingresan letras y no números
+                                    System.out.println("Cantidad inválida (debe ser un número entero).");
+                                    break;
+                                    // regresa al menú de pedidos sin añadir el producto
+                                }
+
+                                int cantidad = scan.nextInt();
+                                scan.nextLine();
+
+                                if (cantidad <= 0) {
+                                    System.out.println("Cantidad inválida (debe ser mayor que cero).");
+                                    break;
+                                }
+
+                                Producto producto = inventario.getProducto();
+                                // obtiene el objeto Producto del inventario
+                                long cantidadAcumulada = pedidoActual.getCantidadSolicitada(producto);
+                                //cuenta las unidades previamente añadidas al pedido
+                                if (cantidadAcumulada + cantidad > inventario.getCantidadExistente()) {
+                                    System.out.println("No hay suficiente inventario. Solo se pueden añadir " + (inventario.getCantidadExistente() - cantidadAcumulada) + " unidades más de este producto.");
+                                    break;
+                                }
+
+                                if (pedidoActual.agregarDetalle(producto, cantidad)) {
+                                    System.out.println("Producto añadido al pedido.");
+                                    System.out.println(pedidoActual);
+                                } else {
+                                    System.out.println("No se pueden añadir más productos al pedido (límite de 3 detalles).");
+                                }
+
+                                break;
+                                
+                            }
+
+                            case 8: {
+                                if (pedidoActual == null || pedidoActual.estaVacio()) {
+                                    System.out.println("Primero toca crear un pedido y añada los productos.");
+                                    break;
+                                }
+
+                                if (pedidoActual.isPagado()) {
+                                    System.out.println("El pedido ya ha sido pagado.");
+                                    // verifica que si el pedido ya se pagó, vuelve al menú
+                                    break;
+                                }
+                                System.out.println(pedidoActual);
+                                System.out.print("Dinero recibido (sin decimales): ");
+
+                                if (!scan.hasNextLong()) {
+                                    scan.nextLine();
+                                    // comprueba que la entrada sea un número entero, también descarta que se ingresen datos erróneos
+                                    System.out.println("Cantidad inválida (debe ser un número entero).");
+                                    break;
+                                }
+
+                                long recibido = scan.nextLong();
+                                scan.nextLine();
+                                // salto de línea
+                                caja.cobrar(pedidoActual, primerProducto, recibido);
+                                // envía a caja el pedido, inventario y el dinero recibido
+                                break;
+                            }
+
                             case 0:
                                 break;
                             case 9:
@@ -82,7 +201,7 @@ public class Main{
                 case 2:
                     do{
                         System.out.println("\nMENÚ DE CAJA");
-                        System.out.println("1. Ganancias");
+                        System.out.println("1. Total de ventas cobradas");
                         System.out.println("2. Info de Productos Vendidos");
                         System.out.println("3. Info de Compradores");
                         System.out.println("9. Volver a Menú Anterior");
@@ -94,6 +213,7 @@ public class Main{
 
                         switch (opcion){
                             case 1:
+                                System.out.println("Ventas cobradas: " + caja.getTotalVentas());
                                 break;
                             case 2:
                                 break;
