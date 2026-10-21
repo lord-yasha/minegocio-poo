@@ -7,6 +7,10 @@ public class Pedido {
     private Detalle_pedido detalle2;
     private Detalle_pedido detalle3;
     // Cada atributo guarda una referencia a un objeto Detalle_pedido, se dejan tres espacios como diseño de prototipo, un detalle puede representar varias unidades de un mismo producto
+    private boolean pagado = false;
+    // todo pedido nuevo comienza sin pagar
+    private long totalCobrado = 0;
+    // guarda cuanto se cobró
     public Pedido(int numero) {
         // Este es el constructor
         if (numero <= 0) {
@@ -51,6 +55,11 @@ public class Pedido {
 
     // Estas son las operaciones
     public boolean agregarDetalle(Producto producto, int cantidad) {
+
+        if (pagado) {
+            // no se puede agregar un detalle a un pedido ya pagado
+            return false;
+        }
         // agrega una línea al pedido y devuelve true si la agrega y false si no, también recibe un objeto producto ya existente y la cantidad solicitrada
         if (producto == null || cantidad <= 0) {
             // no se construye el detalle si falta el producto o la cantidad es errónea, se usa ||, si una condición es verdadera se rechaza
@@ -92,7 +101,36 @@ public class Pedido {
         // ej: si hay 10 unidades y el pedido ya tiene 3, solo deja añadir 7 más
     }
 
+    public boolean isPagado() {
+        // consulta si el pedido ya fue pagado
+        return pagado;
+    }
+
+    public void marcarPagado(long total) {
+        // caja usa este método despues de comprobar el cobro
+        // marca el pedido como pagado y guarda cuánto se cobró
+        if (pagado) {
+            
+            return;
+        }
+
+        totalCobrado = total;
+        pagado = true;
+    }
+
+    public boolean estaVacio() {
+        // indica si el pedido no tiene ningún detalle, es solo consulta, no hace cambios
+        return detalle1 == null && detalle2 == null && detalle3 == null;
+        // devuelve true si los 3 espacios están vacíos, && indica que esas 3 condiciones deben cumplirse
+    }
+
     public long calcularTotal() {
+
+        if (pagado) {
+            return totalCobrado;
+            // si ya se pagó, conserva cuánto se cobró
+        }
+
         long total = 0;
         if (detalle1 != null) {
             total += detalle1.getSubtotal();

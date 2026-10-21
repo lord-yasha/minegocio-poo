@@ -12,6 +12,8 @@ public class Main{
         // Mantiene el pedido al volver a mostrar el menú
         int numeroPedido = 1;
         // número que se asigna al siguiente pedido creado
+        Caja caja = new Caja();
+        // crea una sola caja antes del bucle principal, eso conserva las ventas mientras corre el programa
 
         System.out.println("Shielle Pastelería y panadería artesanal");
         System.out.println("Siempre que aparezca un menú, escriba el número de la opcion correspondiente que esta antes de la opcion \n((#.) con # como el número)");
@@ -40,6 +42,7 @@ public class Main{
                         System.out.println("5. Registar Venta Ordinaria");
                         System.out.println("6. Historial de Ultimos Pedidos");
                         System.out.println("7. Añadir producto al pedido");
+                        System.out.println("8. Cobrar pedido");
                         System.out.println("9. Volver a Menú Anterior");
                         System.out.println("0. Salir");
                         System.out.print("Ingrese una opción: ");
@@ -101,6 +104,12 @@ public class Main{
                                     break;
                                 }
 
+                                if (pedidoActual.isPagado()) {
+                                    // no se pueden añadir productos a un pedido ya pagado
+                                    System.out.println("El pedido ya ha sido pagado, no se pueden añadir productos.");
+                                    break;
+                                }
+
                                 System.out.print("Nombre del producto: ");
                                 InventarioProductos inventario = buscarProducto(primerProducto, scan.nextLine().trim());
                                 // busca por nombre en el inventario
@@ -147,7 +156,36 @@ public class Main{
                                 break;
                                 
                             }
-                            
+
+                            case 8: {
+                                if (pedidoActual == null || pedidoActual.estaVacio()) {
+                                    System.out.println("Primero toca crear un pedido y añada los productos.");
+                                    break;
+                                }
+
+                                if (pedidoActual.isPagado()) {
+                                    System.out.println("El pedido ya ha sido pagado.");
+                                    // verifica que si el pedido ya se pagó, vuelve al menú
+                                    break;
+                                }
+                                System.out.println(pedidoActual);
+                                System.out.print("Dinero recibido (sin decimales): ");
+
+                                if (!scan.hasNextLong()) {
+                                    scan.nextLine();
+                                    // comprueba que la entrada sea un número entero, también descarta que se ingresen datos erróneos
+                                    System.out.println("Cantidad inválida (debe ser un número entero).");
+                                    break;
+                                }
+
+                                long recibido = scan.nextLong();
+                                scan.nextLine();
+                                // salto de línea
+                                caja.cobrar(pedidoActual, primerProducto, recibido);
+                                // envía a caja el pedido, inventario y el dinero recibido
+                                break;
+                            }
+
                             case 0:
                                 break;
                             case 9:
@@ -163,7 +201,7 @@ public class Main{
                 case 2:
                     do{
                         System.out.println("\nMENÚ DE CAJA");
-                        System.out.println("1. Ganancias");
+                        System.out.println("1. Total de ventas cobradas");
                         System.out.println("2. Info de Productos Vendidos");
                         System.out.println("3. Info de Compradores");
                         System.out.println("9. Volver a Menú Anterior");
@@ -175,6 +213,7 @@ public class Main{
 
                         switch (opcion){
                             case 1:
+                                System.out.println("Ventas cobradas: " + caja.getTotalVentas());
                                 break;
                             case 2:
                                 break;
