@@ -73,6 +73,25 @@ public class Pedido {
         
     }
 
+    public long getCantidadSolicitada(Producto producto) {
+        // cuenta cuantas unidades de un producto hay
+        long cantidadTotal = 0;
+
+        if (detalle1 != null && detalle1.getProducto() == producto) {
+            // verifica que detalle existe luego verifica que contenga el mismo objeto producto
+            cantidadTotal += detalle1.getCantidad();
+        }
+        if (detalle2 != null && detalle2.getProducto() == producto) {
+            cantidadTotal += detalle2.getCantidad();
+        }
+        if (detalle3 != null && detalle3.getProducto() == producto) {
+            cantidadTotal += detalle3.getCantidad();
+        }
+        return cantidadTotal;
+        // Se usa == para comparar el mismo objeto producto recuperado del inventario
+        // ej: si hay 10 unidades y el pedido ya tiene 3, solo deja añadir 7 más
+    }
+
     public long calcularTotal() {
         long total = 0;
         if (detalle1 != null) {

@@ -39,6 +39,7 @@ public class Main{
                         System.out.println("4. Cancelar Pedido");
                         System.out.println("5. Registar Venta Ordinaria");
                         System.out.println("6. Historial de Ultimos Pedidos");
+                        System.out.println("7. Añadir producto al pedido");
                         System.out.println("9. Volver a Menú Anterior");
                         System.out.println("0. Salir");
                         System.out.print("Ingrese una opción: ");
@@ -93,6 +94,60 @@ public class Main{
                                 break;
                             case 6:
                                 break;
+                            case 7: {
+                                if (pedidoActual == null) {
+                                    // nose pueden añadir productos si no hay un pedido
+                                    System.out.println("No hay un pedido creado!, debe crearse un pedido primero");
+                                    break;
+                                }
+
+                                System.out.print("Nombre del producto: ");
+                                InventarioProductos inventario = buscarProducto(primerProducto, scan.nextLine().trim());
+                                // busca por nombre en el inventario
+                                if (inventario == null) {
+                                    System.out.println("Producto no encontrado en inventario.");
+                                    break;
+                                }
+
+                                System.out.print("Cantidad a añadir: ");
+
+                                if (!scan.hasNextInt()) {
+                                    // verifica que solo se escriban números en la cantidad y no letras
+                                    scan.nextLine();
+                                    // descarta si se ingresan letras y no números
+                                    System.out.println("Cantidad inválida (debe ser un número entero).");
+                                    break;
+                                    // regresa al menú de pedidos sin añadir el producto
+                                }
+
+                                int cantidad = scan.nextInt();
+                                scan.nextLine();
+
+                                if (cantidad <= 0) {
+                                    System.out.println("Cantidad inválida (debe ser mayor que cero).");
+                                    break;
+                                }
+
+                                Producto producto = inventario.getProducto();
+                                // obtiene el objeto Producto del inventario
+                                long cantidadAcumulada = pedidoActual.getCantidadSolicitada(producto);
+                                //cuenta las unidades previamente añadidas al pedido
+                                if (cantidadAcumulada + cantidad > inventario.getCantidadExistente()) {
+                                    System.out.println("No hay suficiente inventario. Solo se pueden añadir " + (inventario.getCantidadExistente() - cantidadAcumulada) + " unidades más de este producto.");
+                                    break;
+                                }
+
+                                if (pedidoActual.agregarDetalle(producto, cantidad)) {
+                                    System.out.println("Producto añadido al pedido.");
+                                    System.out.println(pedidoActual);
+                                } else {
+                                    System.out.println("No se pueden añadir más productos al pedido (límite de 3 detalles).");
+                                }
+
+                                break;
+                                
+                            }
+                            
                             case 0:
                                 break;
                             case 9:
