@@ -22,11 +22,18 @@ public class Detalle_pedido {
         this.cantidad = nuevaCantidad;
     }
     //metodo para subtotal
-    public int getSubtotal() {
+    // public int getSubtotal() {
+        // if (producto == null) {
+            // return 0;
+        // }
+        // return (int) producto.getPrecioPesos() * cantidad;
+    // }
+    public long getSubtotal() {
         if (producto == null) {
             return 0;
         }
-        return (int) producto.getPrecioPesos() * cantidad;
+        return (long) producto.getPrecioPesos() * cantidad;
+        // mantiene el tipo long del precio em la multiplicación
     }
     //toString
     @Override

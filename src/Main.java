@@ -7,6 +7,12 @@ public class Main{
         //inicio de las listas enlazadas (null = lista vacía)
         Cliente primerCliente = null;
         InventarioProductos primerProducto = null;
+
+        Pedido pedidoActual = null;
+        // Mantiene el pedido al volver a mostrar el menú
+        int numeroPedido = 1;
+        // número que se asigna al siguiente pedido creado
+
         System.out.println("Shielle Pastelería y panadería artesanal");
         System.out.println("Siempre que aparezca un menú, escriba el número de la opcion correspondiente que esta antes de la opcion \n((#.) con # como el número)");
         do{
@@ -43,6 +49,12 @@ public class Main{
                         switch (opcion){
                             case 1: {
                                 System.out.println("\nCrear Pedido...");
+                                
+                                if (pedidoActual != null) {
+                                    // por ahora se maneja un pedido a la vez
+                                    System.out.println("Ya existe un pedido en curso, consúltelo en la opción 2.");
+                                    break; 
+                                }
                                 if (primerCliente == null) {
                                     System.out.println("No hay clientes registrados. Regístrelo primero en CLIENTES.");
                                     break;
@@ -54,10 +66,24 @@ public class Main{
                                     System.out.println("Cliente no encontrado. Regístrelo primero en CLIENTES.");
                                     break;
                                 }
-                                System.out.println("Pedido para:\n" + clientePedido);
+                                // System.out.println("Pedido para:\n" + clientePedido);
+                                pedidoActual = new Pedido(numeroPedido, clientePedido);
+                                // Crea el pedido y lo guarda en la variable declarada antes del bucle
+                                numeroPedido++;
+                                // actualiza el número de pedido para un nuevo pedido
+                                System.out.println("Pedido #" + pedidoActual.getNumero() + " ha sido creado.");
+                                System.out.println("Cliente: " + pedidoActual.getCliente().getNombre());
+                                System.out.println("No hay productos aún");
                                 break;
                             }
                             case 2:
+                                if (pedidoActual == null ) {
+                                    System.out.println("No hay pedidos abiertos");
+                                } else {
+                                    System.out.println("Cliente: " + pedidoActual.getCliente().getNombre());
+                                    System.out.println(pedidoActual);
+                                    // println usa toString de Pedido
+                                }
                                 break;
                             case 3:
                                 break;
