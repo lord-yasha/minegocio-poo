@@ -23,6 +23,13 @@ public class Caja {
             return false;
         }
 
+        if (pedido.getEstado() != 'c') {
+        // Solo se cobra si el pedido está en curso.
+        // Si fue entregado o cancelado, rechazamos la operación.
+            System.out.println("No se puede cobrar un pedido entregado o cancelado.");
+            return false;
+        }
+
         if (pedido.isPagado()) {
             // evita que se cobre doble y se descuenten existencias doble
             System.out.println("Este pedido ya fue pagado.");
