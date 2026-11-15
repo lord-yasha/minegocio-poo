@@ -89,10 +89,50 @@ public class Main{
                                     // println usa toString de Pedido
                                 }
                                 break;
-                            case 3:
+                            case 3: {
+                            // Opción: Confirmar Entrega.
+                                if (pedidoActual == null) {
+                                System.out.println("No hay un pedido para entregar.");
+                                break; // Sale de este caso y vuelve a mostrar el menú.
+                                }
+
+                            // entregar() comprueba que esté en curso y pagado.
+                            // Devuelve true si pudo registrar la entrega.
+                                if (pedidoActual.entregar()) {
+                                    System.out.println("Entrega confirmada del pedido #" + pedidoActual.getNumero());
+
+                            // Liberamos el espacio para atender al siguiente cliente.
+                            // Esto no modifica el acumulado de ventas de Caja.
+                                    pedidoActual = null;
+                                } else {
+                                    System.out.println("No se puede entregar: el pedido debe estar " + "en curso y pagado.");
+                                }
+
                                 break;
-                            case 4:
+    
+                            }
+
+                            case 4: {
+                                // Opción: Cancelar Pedido.
+                                if (pedidoActual == null) {
+                                System.out.println("No hay un pedido para cancelar.");
                                 break;
+                                }
+
+                                // cancelar() comprueba que esté en curso y sin pagar.
+                                if (pedidoActual.cancelar()) {
+                                    System.out.println("Pedido #" + pedidoActual.getNumero() + " cancelado.");
+
+                                    // Permitimos crear otro pedido.
+                                    // No reponemos inventario porque aún no se había cobrado y por tanto, no se habían descontado existencias.
+                                    pedidoActual = null;
+                                } else {
+                                    System.out.println("No se puede cancelar: el pedido ya está pagado " + "o dejó de estar en curso.");
+                                }
+
+                                break;
+                            }
+                            
                             case 5:
                                 break;
                             case 6:

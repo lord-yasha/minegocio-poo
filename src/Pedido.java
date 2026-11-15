@@ -11,6 +11,8 @@ public class Pedido {
     // todo pedido nuevo comienza sin pagar
     private long totalCobrado = 0;
     // guarda cuanto se cobró
+    private char estado = 'c';
+    // estado del pedido: c es en curso, e, es entregado, x es cancelado, todo pedido nuevo empieza como en curso
     public Pedido(int numero) {
         // Este es el constructor
         if (numero <= 0) {
@@ -56,10 +58,17 @@ public class Pedido {
     // Estas son las operaciones
     public boolean agregarDetalle(Producto producto, int cantidad) {
 
-        if (pagado) {
+        // if (pagado) {
             // no se puede agregar un detalle a un pedido ya pagado
+            // return false;
+        // }
+
+        if (pagado || estado != 'c') {
+    // Rechaza productos nuevos si el pedido ya está pagado
+    // o si dejó de estar en curso.
             return false;
         }
+        
         // agrega una línea al pedido y devuelve true si la agrega y false si no, también recibe un objeto producto ya existente y la cantidad solicitrada
         if (producto == null || cantidad <= 0) {
             // no se construye el detalle si falta el producto o la cantidad es errónea, se usa ||, si una condición es verdadera se rechaza
@@ -105,6 +114,41 @@ public class Pedido {
         // consulta si el pedido ya fue pagado
         return pagado;
     }
+
+    public char getEstado() {
+    // Devuelve la letra que representa el estado actual:
+    // 'c': en curso, 'e': entregado, 'x': cancelado.
+    return estado;
+}
+
+public boolean entregar() {
+    // Solo permitimos entregar un pedido en curso y pagado.
+    // estado != 'c' significa: no está en curso.
+    // !pagado significa: todavía no está pagado.
+    // || significa: basta con que una condición sea verdadera para rechazar la operación.
+    if (estado != 'c' || !pagado) {
+        return false;
+    }
+
+    // Si pasó la comprobación, registramos la entrega.
+    estado = 'e';
+
+    // Avisamos a quien llamó al método que la operación funcionó.
+    return true;
+}
+
+public boolean cancelar() {
+    // Solo permitimos cancelar pedidos en curso y sin pagar.
+    // Una venta pagada necesitaría un proceso de devolución que todavía no hemos implementado.
+    if (estado != 'c' || pagado) {
+        return false;
+    }
+
+    estado = 'x';
+
+    // No modificamos el inventario: añadir productos al pedido no descuenta existencias; el descuento ocurre únicamente al cobrar.
+    return true;
+}
 
     public void marcarPagado(long total) {
         // caja usa este método despues de comprobar el cobro
