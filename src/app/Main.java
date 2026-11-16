@@ -264,6 +264,7 @@ public class Main{
                     } while (opcion != 0 && opcion !=-99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
+                    }
                     break;
 
                 case 2:
@@ -299,6 +300,7 @@ public class Main{
                     } while (opcion != 0 && opcion !=-99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
+                    }
                     break;
 
                 case 3:
@@ -509,6 +511,7 @@ public class Main{
                     }while (opcion != 0 && opcion !=-99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
+                    }
                     break;
 
                 case 4:
@@ -551,7 +554,7 @@ public class Main{
                                     System.out.println("El nombre no puede estar vacío.");
                                     break;
                                 }
-                                if (negocio.buscarProducto(nombreProd)) != null) {
+                                if (negocio.buscarProducto(nombreProd) != null) {
                                     System.out.println("Ya existe un producto con ese nombre.");
                                     break;
                                 }
@@ -636,6 +639,7 @@ public class Main{
                     }while (opcion != 0 && opcion !=-99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
+                    }
                     break;
 
                 case 5:
@@ -749,6 +753,7 @@ public class Main{
                     } while (opcion != 0 && opcion != -99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
+                    }
                     break;
 
                 case 6:
