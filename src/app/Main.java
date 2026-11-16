@@ -262,6 +262,8 @@ public class Main{
                                 break;
                         }
                     } while (opcion != 0 && opcion !=-99);
+                    if (opcion == -99 || opcion == 0) {
+                        opcion = -1;
                     break;
 
                 case 2:
@@ -295,6 +297,8 @@ public class Main{
                                 break;
                         }
                     } while (opcion != 0 && opcion !=-99);
+                    if (opcion == -99 || opcion == 0) {
+                        opcion = -1;
                     break;
 
                 case 3:
@@ -503,6 +507,8 @@ public class Main{
                                 break;
                         }
                     }while (opcion != 0 && opcion !=-99);
+                    if (opcion == -99 || opcion == 0) {
+                        opcion = -1;
                     break;
 
                 case 4:
@@ -611,6 +617,8 @@ public class Main{
                                 break;
                         }
                     }while (opcion != 0 && opcion !=-99);
+                    if (opcion == -99 || opcion == 0) {
+                        opcion = -1;
                     break;
 
                 case 5:
@@ -703,7 +711,7 @@ public class Main{
                                             break;
                                     }
                                 } while (opcion != 0 && opcion != -99);
-                                if (opcion == -99) {
+                                if (opcion == -99 || opcion == 0) {
                                     opcion = -1;
                                 }
                                 break;
@@ -721,6 +729,8 @@ public class Main{
                                 break;
                         }
                     } while (opcion != 0 && opcion != -99);
+                    if (opcion == -99 || opcion == 0) {
+                        opcion = -1;
                     break;
 
                 case 6:
