@@ -671,12 +671,6 @@ public class Main{
                     break;
             }
         } while (opcion != 0);
-        /*String n= scan.nextLine();
-        String num = scan.nextLine();
-        String perRes = scan.nextLine();
-        String numRes = scan.nextLine();
-        Cliente m = new Cliente(n,num,perRes, numRes);
-        System.out.println(m);*/
         scan.close();
     }
 
