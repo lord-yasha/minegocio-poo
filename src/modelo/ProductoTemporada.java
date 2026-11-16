@@ -4,6 +4,7 @@ public class ProductoTemporada extends Producto {
 
     // Atributo específico de la subclase
     private String epocaFestiva;
+    private long descuentoPesos = 0;
 
     // Constructor que llama a super y asegura que sea considerado de temporada
     public ProductoTemporada(String nombre, String codigo, long precioPesos, String descripcion, String epocaFestiva) {

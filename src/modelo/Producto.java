@@ -76,12 +76,13 @@ public class Producto {
                 "\ndescripción del producto:'" + descripcion +
                 "\nesTemporada=" + Boolean.toString(esTemporada);
     }
-}
-
+    
     // Método para describir el producto (puede ser sobrescrito por las subclases)
     public String describir() {
         return "Producto: " + nombre +
-                "\nPrecio: " + precioPesos +
-                "\nCódigo: " + codigo +
-                "\nDescripción: " + descripcion;
+        "\nPrecio: " + precioPesos +
+        "\nCódigo: " + codigo +
+        "\nDescripción: " + descripcion;
     }
+}
+    

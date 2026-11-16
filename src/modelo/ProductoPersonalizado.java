@@ -4,6 +4,7 @@ public class ProductoPersonalizado extends Producto {
 
     // Atributo específico para las notas de personalización del cliente
     private String especificacionesCliente;
+    private long recargoPesos;
 
     // Constructor que llama al padre con super
     public ProductoPersonalizado(String nombre, String codigo, long precioPesos, String descripcion, boolean esTemporada, String especificacionesCliente) {
