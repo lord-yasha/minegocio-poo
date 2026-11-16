@@ -17,4 +17,12 @@ public class ProductoRegular extends Producto {
                "Descripción: " + getDescripcion() + "\n" +
                "Disponibilidad: Producto de línea permanente, disponible todo el año.";
     }
+
+    @Override
+    public long getPrecioPesos() {
+        return super.getPrecioPesos();
+    }
 }
+
+
+    
