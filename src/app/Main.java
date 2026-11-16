@@ -264,7 +264,7 @@ public class Main{
                     } while (opcion != 0 && opcion !=-99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
-                    break;
+                    break;}
 
                 case 2:
                     do{
@@ -299,7 +299,7 @@ public class Main{
                     } while (opcion != 0 && opcion !=-99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
-                    break;
+                    break;}
 
                 case 3:
                     do{
@@ -509,7 +509,7 @@ public class Main{
                     }while (opcion != 0 && opcion !=-99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
-                    break;
+                    break;}
 
                 case 4:
                     do {
@@ -619,7 +619,7 @@ public class Main{
                     }while (opcion != 0 && opcion !=-99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
-                    break;
+                    break;}
 
                 case 5:
                     do {
@@ -731,7 +731,7 @@ public class Main{
                     } while (opcion != 0 && opcion != -99);
                     if (opcion == -99 || opcion == 0) {
                         opcion = -1;
-                    break;
+                    break;}
 
                 case 6:
                     System.out.println("Opcion en proceso(a futuro), regresando al menú...");
