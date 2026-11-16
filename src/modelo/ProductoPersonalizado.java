@@ -32,4 +32,13 @@ public class ProductoPersonalizado extends Producto {
                "Especificaciones del cliente: " + especificacionesCliente + "\n" +
                "Estado: Elaboración exclusiva sobre pedido.";
     }
+
+    @Override
+    public long getPrecioPesos() {
+        try {
+            return Math.addExact(super.getPrecioPesos(), recargoPesos);
+        } catch (ArithmeticException e) {
+            throw new ArithmeticException("Desbordamiento numérico al calcular el precio con recargo.");
+        }
+    }
 }
