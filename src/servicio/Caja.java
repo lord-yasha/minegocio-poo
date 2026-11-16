@@ -1,3 +1,12 @@
+package servicio;
+// Esta clase pertenece al paquete de operaciones del negocio.
+
+// Caja utiliza estas clases, que ahora están en otro paquete.
+import modelo.Detalle_pedido;
+import modelo.InventarioProductos;
+import modelo.Pedido;
+import modelo.Producto;
+
 public class Caja {
 
     private long totalVentas = 0;

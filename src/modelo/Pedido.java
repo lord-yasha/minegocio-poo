@@ -1,3 +1,5 @@
+package modelo;
+// Esta clase pertenece al paquete modelo.
 public class Pedido {
     private final int numero;
     // Atributo: cada objeto Pedido tiene sus propios datos, private impide que se modifiquen los atributos desde otra clase, final indica que el número no cambia después de construir el pedido

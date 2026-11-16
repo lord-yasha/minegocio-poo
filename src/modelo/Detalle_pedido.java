@@ -1,3 +1,5 @@
+package modelo;
+// Esta clase pertenece al paquete modelo.
 public class Detalle_pedido {
     //Atributos de la clase
     private Producto producto;
