@@ -8,13 +8,21 @@ import modelo.InventarioProductos;
 import modelo.Pedido;
 import modelo.Producto;
 import servicio.Caja;
+import servicio.Caja;
+import servicio.Negocio;
 
 public class Main{
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
         int opcion;
         //inicio de las listas enlazadas (null = lista vacía)
-        Cliente primerCliente = null;
+        //Cliente primerCliente = null;
+        //InventarioProductos primerProducto = null;
+        // lo anterior se reemplaza por esto:
+        // Una sola instancia conserva los clientes durante la ejecución.
+        Negocio negocio = new Negocio();
+
+        // El inventario todavía utiliza su lista enlazada.
         InventarioProductos primerProducto = null;
 
         Pedido pedidoActual = null;
@@ -68,13 +76,16 @@ public class Main{
                                     System.out.println("Ya existe un pedido en curso, consúltelo en la opción 2.");
                                     break; 
                                 }
-                                if (primerCliente == null) {
+                                //if (primerCliente == null) {
+                                if (negocio.getCantidadClientes() == 0) {
                                     System.out.println("No hay clientes registrados. Regístrelo primero en CLIENTES.");
                                     break;
                                 }
                                 //se pide el cliente al que pertenece el pedido
                                 System.out.print("Ingrese el número de teléfono del cliente: ");
-                                Cliente clientePedido = buscarCliente(primerCliente, scan.nextLine().trim());
+                                //Cliente clientePedido = buscarCliente(primerCliente, scan.nextLine().trim());
+                                // Busca al cliente en el arreglo administrado por Negocio.
+                                Cliente clientePedido = negocio.buscarCliente(scan.nextLine().trim());
                                 if (clientePedido == null) {
                                     System.out.println("Cliente no encontrado. Regístrelo primero en CLIENTES.");
                                     break;
@@ -307,7 +318,8 @@ public class Main{
                                     System.out.println("El número no puede estar vacío.");
                                     break;
                                 }
-                                if (buscarCliente(primerCliente, numero) != null) {
+                                //if (buscarCliente(primerCliente, numero) != null) {
+                                if (negocio.buscarCliente(numero) != null) {
                                     System.out.println("Ya existe un cliente con ese número.");
                                     break;
                                 }
@@ -346,14 +358,23 @@ public class Main{
                                 }
 
                                 //el nuevo cliente apunta al que era el primero y pasa a ser el primero
-                                nuevoCliente.setSiguiente(primerCliente);
-                                primerCliente = nuevoCliente;
-                                System.out.println("Acción realizada con éxito.");
+                                //nuevoCliente.setSiguiente(primerCliente);
+                                //primerCliente = nuevoCliente;
+                                //System.out.println("Acción realizada con éxito.");
+                                // se reemplaza por:
+                                // Negocio valida al cliente y lo guarda en el arreglo.
+                                // Solo anunciamos éxito si el registro devuelve true.
+                                if (negocio.registrarCliente(nuevoCliente)) {
+                                    System.out.println("Acción realizada con éxito.");
+                                } else {
+                                    System.out.println("No se pudo registrar: revise nombre y teléfono, " + "que el teléfono no esté repetido " + "y que no se haya alcanzado el límite de 100 clientes.");
+                                }
                                 break;
                             }
                             case 2: {
                                 System.out.print("Número del cliente a modificar: ");
-                                Cliente c = buscarCliente(primerCliente, scan.nextLine().trim());
+                                //Cliente c = buscarCliente(primerCliente, scan.nextLine().trim());
+                                Cliente c = negocio.buscarCliente(scan.nextLine().trim());
                                 if (c == null) {
                                     System.out.println("Cliente no encontrado.");
                                     break;
@@ -367,7 +388,8 @@ public class Main{
                                 System.out.print("Nuevo número: ");
                                 String num = scan.nextLine().trim();
                                 if (!num.isBlank()) {
-                                    if (buscarCliente(primerCliente, num) != null) {
+                                    //if (buscarCliente(primerCliente, num) != null) {
+                                    if (negocio.buscarCliente(num) != null) {
                                         System.out.println("Ese número ya existe, no se cambió.");
                                     } else {
                                         c.setNumero(num);
@@ -406,36 +428,63 @@ public class Main{
                                 System.out.println("Acción realizada con éxito.");
                                 break;
                             }
+                            //case 3: {
+                                //System.out.print("Número del cliente a borrar: ");
+                                //String numBorrar = scan.nextLine().trim();
+                                //if (buscarCliente(primerCliente, numBorrar) == null) {
+                                    //System.out.println("Cliente no encontrado.");
+                                //} else {
+                                    //primerCliente = eliminarCliente(primerCliente, numBorrar);
+                                    //Cliente.restarContador();
+                                    //System.out.println("Cliente eliminado.");
+                                //}
+                                //break;
+                            //}
                             case 3: {
                                 System.out.print("Número del cliente a borrar: ");
                                 String numBorrar = scan.nextLine().trim();
-                                if (buscarCliente(primerCliente, numBorrar) == null) {
-                                    System.out.println("Cliente no encontrado.");
-                                } else {
-                                    primerCliente = eliminarCliente(primerCliente, numBorrar);
-                                    Cliente.restarContador();
+
+                                // Negocio busca, elimina y actualiza su contador.
+                                if (negocio.eliminarCliente(numBorrar)) {
                                     System.out.println("Cliente eliminado.");
+                                } else {
+                                    System.out.println("Cliente no encontrado.");
                                 }
+
                                 break;
                             }
                             case 4: {
                                 System.out.print("Número a buscar (enter para ver todos): ");
                                 String numVer = scan.nextLine().trim();
+
                                 if (numVer.isBlank()) {
-                                    if (primerCliente == null) {
+                                    // Enter sin teléfono significa mostrar todos los clientes.
+                                    if (negocio.getCantidadClientes() == 0) {
                                         System.out.println("No hay clientes.");
                                     }
-                                    //se recorre la lista hasta llegar a null
-                                    Cliente actual = primerCliente;
-                                    while (actual != null) {
+
+                                    // Recorremos las posiciones ocupadas del arreglo.
+                                    for (int i = 0; i < negocio.getCantidadClientes(); i++) {
+                                        Cliente actual = negocio.getCliente(i);
+
+                                        // println utiliza el toString() del cliente.
                                         System.out.println(actual + "\n---");
-                                        actual = actual.getSiguiente();
                                     }
-                                    System.out.println("Total de clientes: " + Cliente.getContadorClientes());
+
+                                    System.out.println(
+                                            "Total de clientes: " + negocio.getCantidadClientes());
+
                                 } else {
-                                    Cliente encontrado = buscarCliente(primerCliente, numVer);
-                                    System.out.println(encontrado == null ? "Cliente no encontrado." : encontrado);
+                                    // Si escribieron un teléfono, buscamos únicamente ese cliente.
+                                    Cliente encontrado = negocio.buscarCliente(numVer);
+
+                                    if (encontrado == null) {
+                                        System.out.println("Cliente no encontrado.");
+                                    } else {
+                                        System.out.println(encontrado);
+                                    }
                                 }
+
                                 break;
                             }
                             case 0:
@@ -684,17 +733,17 @@ public class Main{
     }
 
     //busca un cliente por número, devuelve null si no existe
-    static Cliente buscarCliente(Cliente primero, String numero) {
+    /*static Cliente buscarCliente(Cliente primero, String numero) {
         Cliente a = primero;
         while (a != null) {
             if (a.getNumero().equals(numero)) return a;
             a = a.getSiguiente();
         }
         return null;
-    }
+    }*/
 
     //quita un cliente de la lista y devuelve el (posiblemente nuevo) primero
-    static Cliente eliminarCliente(Cliente primero, String numero) {
+    /*static Cliente eliminarCliente(Cliente primero, String numero) {
         if (primero == null) return null;
         if (primero.getNumero().equals(numero)) return primero.getSiguiente();
         Cliente a = primero;
@@ -706,7 +755,7 @@ public class Main{
             a = a.getSiguiente();
         }
         return primero;
-    }
+    }*/
 
     //busca un producto por nombre (sin importar mayúsculas)
     static InventarioProductos buscarProducto(InventarioProductos primero, String nombre) {
