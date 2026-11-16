@@ -19,11 +19,11 @@ public class Caja {
 
     // Recibe:
     // pedido: el pedido que queremos cobrar.
-    // primero: el primer registro de la lista de inventario.
+    // negocio: administra los registros del arreglo de inventario.
     // recibido: el dinero entregado por el cliente.
     //
     // Devuelve true si se cobra o false si no se puede cobrar.
-    public boolean cobrar(Pedido pedido, InventarioProductos primero,
+    public boolean cobrar(Pedido pedido, Negocio negocio,
                           long recibido) {
 
         if (pedido == null || pedido.estaVacio()) {
@@ -51,13 +51,13 @@ public class Caja {
         try {
             total = validarDetalle(
                 // comprueba los 3 detalles antes de modificar el inventario, los espacios vacío apórtan cero
-                    pedido.getDetalle1(), pedido, primero);
+                    pedido.getDetalle1(), pedido, negocio);
 
             total = Math.addExact(total,
-                    validarDetalle(pedido.getDetalle2(), pedido, primero));
+                    validarDetalle(pedido.getDetalle2(), pedido, negocio));
 
             total = Math.addExact(total,
-                    validarDetalle(pedido.getDetalle3(), pedido, primero));
+                    validarDetalle(pedido.getDetalle3(), pedido, negocio));
 
             nuevasVentas = Math.addExact(totalVentas, total);
             // calcula cuanto lleva vendido, no modifica todavía el atributo totalVentas
@@ -75,21 +75,15 @@ public class Caja {
             return false;
         }
 
-        InventarioProductos actual = primero;
-        // comprueba productos y dinero recibido y descuenta los productos del inventario
-
-        while (actual != null) {
-            long unidades =
-                    pedido.getCantidadSolicitada(actual.getProducto());
-                    // suma las unidades del producto en todo el pedido
-
+        // Ya se validaron todos los detalles y el dinero recibido.
+        for (int i = 0; i < negocio.getCantidadProductos(); i++) {
+            InventarioProductos actual = negocio.getInventario(i);
+            // Suma las unidades de este producto en los tres detalles.
+            long unidades = pedido.getCantidadSolicitada(actual.getProducto());
             if (unidades > 0) {
+                // Se descuenta una sola vez por producto, aunque aparezca repetido.
                 actual.restarStock((int) unidades);
-                // se comprueba que el producto existe en el inventario y se descuentan las unidades vendidas
             }
-
-            actual = actual.getSiguiente();
-            // sigue con el siguiente producto en la lista de inventario
         }
 
         pedido.marcarPagado(total);
@@ -108,7 +102,7 @@ public class Caja {
     }
 
     private long validarDetalle(Detalle_pedido detalle, Pedido pedido,
-                                InventarioProductos primero) {
+                                Negocio negocio) {
         // este método solo se utiliza dentro de Caja, comprueba un detalle y devuelve el subtiotal
 
         if (detalle == null) {
@@ -124,12 +118,8 @@ public class Caja {
                     "Hay un detalle inválido.");
         }
 
-        InventarioProductos actual = primero;
-        // busca el mismo objeto producto en el inventario y detecta si fue eliminado después de añadirlo al pedido
-
-        while (actual != null && actual.getProducto() != producto) {
-            actual = actual.getSiguiente();
-        }
+        // Busca el mismo objeto, no otro producto con un nombre parecido.
+        InventarioProductos actual = negocio.buscarInventario(producto);
 
         if (actual == null) {
             throw new IllegalArgumentException(
