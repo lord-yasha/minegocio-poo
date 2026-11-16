@@ -15,6 +15,7 @@ public class Main{
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
         int opcion;
+        String opcionVerificar = null;
         //inicio de las listas enlazadas (null = lista vacía)
         //Cliente primerCliente = null;
         //InventarioProductos primerProducto = null;
@@ -45,9 +46,14 @@ public class Main{
             System.out.println("0. Salir");
             System.out.print("Ingrese una opción: ");
 
-            opcion = scan.nextInt();
-            scan.nextLine();
-
+            opcionVerificar = scan.nextLine();
+            // se usara matches aca, que servira para identificar si el usuario ingreso un numero o caracteres
+            if (opcionVerificar.matches("-?\\d+")) {
+            opcion = Integer.parseInt(opcionVerificar);
+        } 
+            else {
+            opcion = -1; 
+        }
             switch (opcion){
                 case 1:
                     do{
