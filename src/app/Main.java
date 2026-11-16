@@ -1,4 +1,13 @@
+package app;
+// punto de entrada y menú de consola
 import java.util.Scanner;
+// clases que utiliza el menú:
+import modelo.Cliente;
+import modelo.Direccion;
+import modelo.InventarioProductos;
+import modelo.Pedido;
+import modelo.Producto;
+import servicio.Caja;
 
 public class Main{
     public static void main(String[] args) {
