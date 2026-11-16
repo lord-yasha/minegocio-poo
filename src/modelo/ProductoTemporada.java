@@ -30,4 +30,10 @@ public class ProductoTemporada extends Producto {
                "Época Festiva: " + epocaFestiva + "\n" +
                "Disponibilidad: Edición especial limitada por temporada.";
     }
+
+    @Override
+    public long getPrecioPesos() {
+        long precioFinal = super.getPrecioPesos() - descuentoPesos;
+        return Math.max(0, precioFinal); // Evita precios negativos
+    }
 }
