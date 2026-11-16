@@ -24,7 +24,7 @@ public class Main{
         Negocio negocio = new Negocio();
 
         // El inventario todavía utiliza su lista enlazada.
-        InventarioProductos primerProducto = null;
+        //InventarioProductos primerProducto = null;
 
         Pedido pedidoActual = null;
         // Mantiene el pedido al volver a mostrar el menú
@@ -177,7 +177,7 @@ public class Main{
                                 }
 
                                 System.out.print("Nombre del producto: ");
-                                InventarioProductos inventario = buscarProducto(primerProducto, scan.nextLine().trim());
+                                InventarioProductos inventario = negocio.buscarProducto(scan.nextLine().trim());
                                 // busca por nombre en el inventario
                                 if (inventario == null) {
                                     System.out.println("Producto no encontrado en inventario.");
@@ -247,7 +247,7 @@ public class Main{
                                 long recibido = scan.nextLong();
                                 scan.nextLine();
                                 // salto de línea
-                                caja.cobrar(pedidoActual, primerProducto, recibido);
+                                caja.cobrar(pedidoActual, negocio, recibido);
                                 // envía a caja el pedido, inventario y el dinero recibido
                                 break;
                             }
@@ -521,14 +521,20 @@ public class Main{
 
                         switch (opcion) {
                             case 1: {
-                                if (primerProducto == null) {
+                                if (negocio.getCantidadProductos() == 0) {
                                     System.out.println("No hay productos registrados.");
                                 }
-                                InventarioProductos actual = primerProducto;
-                                while (actual != null) {
+
+                                // Recorremos únicamente las posiciones ocupadas del arreglo.
+                                // i comienza en cero porque esa es la primera posición.
+                                for (int i = 0; i < negocio.getCantidadProductos(); i++) {
+                                    InventarioProductos actual = negocio.getInventario(i);
+
+                                    // Cada registro contiene el producto y sus existencias.
+                                    // Aquí mostramos solamente la información del producto.
                                     System.out.println(actual.getProducto() + "\n---");
-                                    actual = actual.getSiguiente();
                                 }
+
                                 break;
                             }
                             case 2: {
@@ -539,7 +545,7 @@ public class Main{
                                     System.out.println("El nombre no puede estar vacío.");
                                     break;
                                 }
-                                if (buscarProducto(primerProducto, nombreProd) != null) {
+                                if (negocio.buscarProducto(nombreProd)) != null) {
                                     System.out.println("Ya existe un producto con ese nombre.");
                                     break;
                                 }
@@ -567,37 +573,48 @@ public class Main{
                                 }
 
                                 Producto nuevoProducto = new Producto(nombreProd, codigo, precio, descripcion, temporada);
-                                InventarioProductos nuevoInv = new InventarioProductos(nuevoProducto, cantidadInicial);
-                                //igual que con clientes: el nuevo pasa a ser el primero
-                                nuevoInv.setSiguiente(primerProducto);
-                                primerProducto = nuevoInv;
-                                System.out.println("Acción realizada con éxito.");
+                                // Negocio crea el registro de inventario y lo guarda en su arreglo.
+                                // Main entrega los datos y muestra el resultado.
+                                if (negocio.registrarProducto(nuevoProducto, cantidadInicial)) {
+                                    System.out.println("Acción realizada con éxito.");
+                                } else {
+                                    System.out.println(
+                                            "No se pudo registrar: producto repetido o inventario lleno.");
+                                }
                                 break;
                             }
                             case 3: {
                                 System.out.print("Nombre del producto a eliminar: ");
                                 String nombreBorrar = scan.nextLine().trim();
-                                if (buscarProducto(primerProducto, nombreBorrar) == null) {
-                                    System.out.println("Producto no encontrado.");
-                                } else {
-                                    primerProducto = eliminarProducto(primerProducto, nombreBorrar);
+
+                                // Negocio elimina el registro y desplaza los siguientes
+                                // para que no queden posiciones vacías entre los productos.
+                                if (negocio.eliminarProducto(nombreBorrar)) {
                                     System.out.println("Producto eliminado.");
+                                } else {
+                                    System.out.println("Producto no encontrado.");
                                 }
+
                                 break;
                             }
                             case 4: {
                                 boolean hayTemporada = false;
-                                InventarioProductos actual = primerProducto;
-                                while (actual != null) {
+
+                                // Revisamos cada producto almacenado en el arreglo.
+                                for (int i = 0; i < negocio.getCantidadProductos(); i++) {
+                                    InventarioProductos actual = negocio.getInventario(i);
+
                                     if (actual.getProducto().isEsTemporada()) {
                                         System.out.println(actual.getProducto() + "\n---");
                                         hayTemporada = true;
                                     }
-                                    actual = actual.getSiguiente();
                                 }
+
+                                // Si ninguno cumplió la condición, informamos al usuario.
                                 if (!hayTemporada) {
                                     System.out.println("No hay productos de temporada.");
                                 }
+
                                 break;
                             }
                             case 0:
@@ -645,17 +662,18 @@ public class Main{
                                             System.out.print("Nombre del producto (enter para ver todos): ");
                                             String nombreConsulta = scan.nextLine().trim();
                                             if (nombreConsulta.isBlank()) {
-                                                if (primerProducto == null) {
+                                                if (negocio.getCantidadProductos() == 0) {
                                                     System.out.println("No hay productos registrados.");
                                                 }
-                                                InventarioProductos actual = primerProducto;
-                                                while (actual != null) {
+
+                                                // Enter significa consultar todos los registros del arreglo.
+                                                for (int i = 0; i < negocio.getCantidadProductos(); i++) {
+                                                    InventarioProductos actual = negocio.getInventario(i);
                                                     actual.consultarExistencias();
                                                     System.out.println("---");
-                                                    actual = actual.getSiguiente();
                                                 }
                                             } else {
-                                                InventarioProductos inv = buscarProducto(primerProducto, nombreConsulta);
+                                                InventarioProductos inv = negocio.buscarProducto(nombreConsulta);
                                                 if (inv == null) {
                                                     System.out.println("Producto no encontrado.");
                                                 } else {
@@ -667,7 +685,7 @@ public class Main{
                                         case 2: {
                                             System.out.println("Añadir Inventario");
                                             System.out.print("Nombre del producto: ");
-                                            InventarioProductos invSumar = buscarProducto(primerProducto, scan.nextLine());
+                                            InventarioProductos invSumar = negocio.buscarProducto(scan.nextLine());
                                             if (invSumar == null) {
                                                 System.out.println("Producto no encontrado.");
                                                 break;
@@ -681,7 +699,7 @@ public class Main{
                                         case 3: {
                                             System.out.println("Restar Inventario");
                                             System.out.print("Nombre del producto: ");
-                                            InventarioProductos invRestar = buscarProducto(primerProducto, scan.nextLine());
+                                            InventarioProductos invRestar = negocio.buscarProducto(scan.nextLine());
                                             if (invRestar == null) {
                                                 System.out.println("Producto no encontrado.");
                                                 break;
@@ -764,7 +782,7 @@ public class Main{
     }*/
 
     //busca un producto por nombre (sin importar mayúsculas)
-    static InventarioProductos buscarProducto(InventarioProductos primero, String nombre) {
+    /*static InventarioProductos buscarProducto(InventarioProductos primero, String nombre) {
         InventarioProductos a = primero;
         while (a != null) {
             if (a.getProducto().getNombre().equalsIgnoreCase(nombre.trim())) return a;
@@ -786,5 +804,5 @@ public class Main{
             a = a.getSiguiente();
         }
         return primero;
-    }
+    }*/
 }
