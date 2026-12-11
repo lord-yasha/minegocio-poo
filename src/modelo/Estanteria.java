@@ -1,6 +1,8 @@
 package modelo;
 // Esta clase pertenece al paquete modelo.
-public class Estanteria {
+public class Estanteria implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
+
 
     // Atributos
     // Matriz bidimensional que guarda productos por fila y columna.
@@ -21,29 +23,24 @@ public class Estanteria {
     // Coloca un producto en una posición válida y disponible (si está vacía).
     public boolean colocarProducto(int fila, int columna, Producto producto) {
         if (!esPosicionValida(fila, columna)) {
-            System.out.println("Error: Posición fuera de los límites de la estantería.");
             return false;
         }
 
         if (producto == null) {
-            System.out.println("Error: No se puede colocar un producto nulo.");
             return false;
         }
 
         if (posiciones[fila][columna] != null) {
-            System.out.println("Error: La posición [" + fila + "][" + columna + "] ya está ocupada por " + posiciones[fila][columna].getNombre());
             return false;
         }
 
         posiciones[fila][columna] = producto;
-        System.out.println("Producto '" + producto.getNombre() + "' colocado en la posición [" + fila + "][" + columna + "].");
         return true;
     }
 
     // Consulta qué producto hay en una posición específica.
     public Producto consultarPosicion(int fila, int columna) {
         if (!esPosicionValida(fila, columna)) {
-            System.out.println("Error: Posición fuera de los límites.");
             return null;
         }
         return posiciones[fila][columna];
@@ -52,23 +49,19 @@ public class Estanteria {
     // Retira un producto de determinada posición (dejándola vacía / null).
     public boolean retirarProducto(int fila, int columna) {
         if (!esPosicionValida(fila, columna)) {
-            System.out.println("Error: Posición fuera de los límites.");
             return false;
         }
 
         if (posiciones[fila][columna] == null) {
-            System.out.println("Aviso: La posición [" + fila + "][" + columna + "] ya se encuentra vacía.");
             return false;
         }
 
-        Producto retirado = posiciones[fila][columna];
         posiciones[fila][columna] = null;
-        System.out.println("Producto '" + retirado.getNombre() + "' retirado de la posición [" + fila + "][" + columna + "].");
         return true;
     }
 
     // Método auxiliar para comprobar si las coordenadas están dentro del rango de la matriz.
-    private boolean esPosicionValida(int fila, int columna) {
+    public boolean esPosicionValida(int fila, int columna) {
         return fila >= 0 && fila < posiciones.length && columna >= 0 && columna < posiciones[0].length;
     }
 
