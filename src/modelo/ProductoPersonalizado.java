@@ -1,6 +1,8 @@
 package modelo;
 // Esta clase pertenece al paquete modelo.
 public class ProductoPersonalizado extends Producto {
+    private static final long serialVersionUID = 1L;
+
 
     // Atributo específico para las notas de personalización del cliente
     private String especificacionesCliente;
@@ -8,7 +10,16 @@ public class ProductoPersonalizado extends Producto {
 
     // Constructor que llama al padre con super
     public ProductoPersonalizado(String nombre, String codigo, long precioPesos, String descripcion, boolean esTemporada, String especificacionesCliente) {
+        this(nombre, codigo, precioPesos, descripcion, esTemporada, especificacionesCliente, 0);
+    }
+
+    public ProductoPersonalizado(String nombre, String codigo, long precioPesos, String descripcion, boolean esTemporada, String especificacionesCliente, long recargoPesos) {
         super(nombre, codigo, precioPesos, descripcion, esTemporada);
+        if (recargoPesos < 0) {
+            throw new IllegalArgumentException("El ajuste de precio no puede ser negativo.");
+        }
+        Math.addExact(precioPesos, recargoPesos);
+        this.recargoPesos = recargoPesos;
         this.especificacionesCliente = (especificacionesCliente == null || especificacionesCliente.isBlank()) 
                                         ? "Sin requerimientos especiales" : especificacionesCliente.trim();
     }
@@ -29,9 +40,15 @@ public class ProductoPersonalizado extends Producto {
         return "=== PRODUCTO PERSONALIZADO ===\n" +
                "Nombre: " + getNombre() + "\n" +
                "Código: " + getCodigo() + "\n" +
-               "Precio Base: $" + getPrecioPesos() + "\n" +
+               "Precio: $" + getPrecioPesos() + "\n" +
                "Especificaciones del cliente: " + especificacionesCliente + "\n" +
                "Estado: Elaboración exclusiva sobre pedido.";
+    }
+
+    @Override
+    public void setPrecioPesos(long precioPesos) {
+        Math.addExact(precioPesos, recargoPesos);
+        super.setPrecioPesos(precioPesos);
     }
 
     @Override

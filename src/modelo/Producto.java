@@ -1,6 +1,8 @@
 package modelo;
 // Esta clase pertenece al paquete modelo.
-public class Producto {
+public abstract class Producto implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
+
     //atributos
     private String codigo = "N/A";
     private String nombre;
@@ -77,12 +79,6 @@ public class Producto {
                 "\nesTemporada=" + Boolean.toString(esTemporada);
     }
     
-    // Método para describir el producto (puede ser sobrescrito por las subclases)
-    public String describir() {
-        return "Producto: " + nombre +
-        "\nPrecio: " + precioPesos +
-        "\nCódigo: " + codigo +
-        "\nDescripción: " + descripcion;
-    }
+    // Cada subclase presenta sus propios datos.
+    public abstract String describir();
 }
-    

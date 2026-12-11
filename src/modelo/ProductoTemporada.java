@@ -1,6 +1,8 @@
 package modelo;
 // Esta clase pertenece al paquete modelo.
 public class ProductoTemporada extends Producto {
+    private static final long serialVersionUID = 1L;
+
 
     // Atributo específico de la subclase
     private String epocaFestiva;
@@ -8,7 +10,15 @@ public class ProductoTemporada extends Producto {
 
     // Constructor que llama a super y asegura que sea considerado de temporada
     public ProductoTemporada(String nombre, String codigo, long precioPesos, String descripcion, String epocaFestiva) {
+        this(nombre, codigo, precioPesos, descripcion, epocaFestiva, 0);
+    }
+
+    public ProductoTemporada(String nombre, String codigo, long precioPesos, String descripcion, String epocaFestiva, long descuentoPesos) {
         super(nombre, codigo, precioPesos, descripcion, true); // esTemporada pasa como true por defecto
+        if (descuentoPesos < 0) {
+            throw new IllegalArgumentException("El ajuste de precio no puede ser negativo.");
+        }
+        this.descuentoPesos = descuentoPesos;
         this.epocaFestiva = (epocaFestiva == null || epocaFestiva.isBlank()) ? "N/A" : epocaFestiva.trim();
     }
 
