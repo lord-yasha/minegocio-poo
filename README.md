@@ -7,45 +7,28 @@ Proyecto académico de Programación Orientada a Objetos en Java.
 Desarrollar una aplicación sencilla para pequeños negocios,
 utilizando una tienda/repostería como caso de ejemplo.
 
-## Funcionalidades previstas
-
-- Gestión de productos y existencias.
-- Registro de clientes.
-- Registro de ventas y cálculo de totales.
-- Gestión de domicilios.
-- Resumen de las operaciones realizadas.
-- Impresión de tickets de 80 mm como funcionalidad opcional.
-
 ## Estado actual
 
-Primera versión de la clase Producto implementada.
+La aplicación de escritorio administra la operación de Shielle Pastelería y Panadería Artesanal.
 
-Incluye:
-- Atributos privados y constructor con validación.
-- Consulta de los datos mediante getters.
-- Descripción del producto mediante toString().
-- Consulta de disponibilidad.
-- Reposición de existencias con validación.
-- Cambio de precio con validación.
+- Clientes con teléfono, contacto de respaldo y dirección dentro de cobertura.
+- Catálogo de productos regulares, de temporada con descuento y personalizados con recargo.
+- Búsqueda por parte del nombre y estantería de 3 filas por 4 columnas. En Productos e inventario, use Buscar o abra Estantería y seleccione una casilla.
+- Inventario con reposición, retiro y consulta de unidades.
+- Pedidos por cliente y ventas de mostrador. Use Nuevo para abrir un pedido y el selector para consultar otro. Puede añadir productos, cobrar y entregar, o cancelar antes del cobro.
+- Historial y consultas de caja por venta, con precios conservados al cobrar.
 
-Main ejecuta una demostración con dos productos y comprueba
-operaciones válidas y rechazos de cantidades y precios inválidos.
+Los registros usan arreglos en memoria. El negocio admite 100 clientes, 100 productos y 100 pedidos con hasta 100 líneas por pedido. La interfaz gráfica Swing tiene navegación lateral para pedidos, caja, clientes y productos e inventario. Al cerrar la ventana se guardan automáticamente los clientes, productos, existencias, estantería, pedidos y caja en `datos/negocio.dat`. Al abrir la aplicación desde la misma carpeta se recuperan los datos. Si falla el guardado, la ventana permanece abierta para reintentar. Las opciones de materia prima y cálculo de costos están pendientes.
 
-El menú y las demás funcionalidades del negocio están pendientes.
+## Cómo ejecutar
 
-## Herramientas
+Con JDK 17 o superior, abrir la carpeta en Visual Studio Code y ejecutar el método main de `src/app/Main.java`. Desde una terminal en la carpeta del proyecto:
 
-- JDK 17 o superior.
-- Visual Studio Code con Extension Pack for Java.
-- Git y GitHub.
-
-## Cómo ejecutar en Visual Studio Code
-
-1. Abrir la carpeta principal del proyecto.
-2. Abrir el archivo src/Main.java.
-3. Esperar a que termine de cargar el soporte de Java.
-4. Pulsar Run sobre el método main.
-5. Comprobar el mensaje en la terminal.
+```sh
+mkdir -p bin
+javac --release 17 -encoding UTF-8 -d bin src/modelo/*.java src/servicio/*.java src/persistencia/*.java src/app/*.java
+java -cp bin app.Main
+```
 
 ## Equipo
 

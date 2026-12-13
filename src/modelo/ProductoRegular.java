@@ -1,6 +1,8 @@
 package modelo;
 // Esta clase pertenece al paquete modelo.
 public class ProductoRegular extends Producto {
+    private static final long serialVersionUID = 1L;
+
 
     // Constructor que reutiliza el constructor de la clase padre mediante super
     public ProductoRegular(String nombre, String codigo, long precioPesos, String descripcion, boolean esTemporada) {

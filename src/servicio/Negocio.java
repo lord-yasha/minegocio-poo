@@ -1,11 +1,23 @@
 package servicio;
 
 import modelo.Cliente;
+import modelo.Pedido;
+import modelo.Estanteria;
+import modelo.Direccion;
 
 import modelo.InventarioProductos;
 import modelo.Producto;
 
-public class Negocio {
+public class Negocio implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
+
+
+    // La caja se guarda junto con los pedidos y el inventario del negocio.
+    private final Caja caja = new Caja();
+
+    public Caja getCaja() {
+        return caja;
+    }
 
     // Arreglo con espacio para guardar referencias a 100 clientes.
     // Al crearlo, todas sus posiciones contienen null.
@@ -24,6 +36,98 @@ public class Negocio {
     // Cuenta los productos registrados, no la suma de sus unidades.
     // Ejemplo: 10 panes y 5 pasteles son 2 productos registrados.
     private int cantidadProductos = 0;
+
+    // Conservamos los pedidos entregados y cancelados en el arreglo para poder consultar el historial.
+    private final Pedido[] pedidos = new Pedido[100];
+    private int cantidadPedidos;
+    private final Estanteria estanteria = new Estanteria(3, 4);
+
+    public Estanteria getEstanteria() {
+        return estanteria;
+    }
+
+    // Un pedido sin teléfono corresponde a una venta de mostrador.
+    public Pedido crearPedido(String numero) {
+        if (cantidadPedidos == pedidos.length) {
+            return null;
+        }
+        Cliente cliente = buscarCliente(numero);
+        if (numero != null && cliente == null) {
+            return null;
+        }
+        int consecutivo = cantidadPedidos + 1;
+        Pedido pedido = cliente == null ? new Pedido(consecutivo) : new Pedido(consecutivo, cliente);
+        pedidos[cantidadPedidos] = pedido;
+        cantidadPedidos++;
+        return pedido;
+    }
+
+    public int getCantidadPedidos() {
+        return cantidadPedidos;
+    }
+
+    public Pedido buscarPedido(int numero) {
+        if (numero < 1 || numero > cantidadPedidos) {
+            return null;
+        }
+        return pedidos[numero - 1];
+    }
+
+    // Recorremos solo los pedidos guardados para preparar cada consulta de caja.
+    public Pedido[] consultarPedidos(boolean soloEnCurso, boolean soloPagados) {
+        Pedido[] encontrados = new Pedido[cantidadPedidos];
+        int cantidad = 0;
+        for (int i = 0; i < cantidadPedidos; i++) {
+            Pedido pedido = pedidos[i];
+            if ((!soloEnCurso || pedido.getEstado() == 'c') && (!soloPagados || pedido.isPagado())) {
+                encontrados[cantidad] = pedido;
+                cantidad++;
+            }
+        }
+        Pedido[] resultado = new Pedido[cantidad];
+        for (int i = 0; i < cantidad; i++) {
+            resultado[i] = encontrados[i];
+        }
+        return resultado;
+    }
+
+    // Sumamos las unidades que ya tiene el pedido para evitar pedir más de las que hay en inventario.
+    public boolean agregarAlPedido(Pedido pedido, Producto producto, int cantidad) {
+        InventarioProductos registro = buscarInventario(producto);
+        if (pedido == null || buscarPedido(pedido.getNumero()) != pedido || registro == null
+                || cantidad <= 0 || pedido.getCantidadSolicitada(producto) + cantidad > registro.getCantidadExistente()) {
+            return false;
+        }
+        return pedido.agregarDetalle(producto, cantidad);
+    }
+
+    // El arreglo reúne las tres clases de producto. Cada posición apunta al mismo producto que hay en inventario.
+    public Producto[] getCatalogo() {
+        Producto[] catalogo = new Producto[cantidadProductos];
+        for (int i = 0; i < cantidadProductos; i++) {
+            catalogo[i] = inventario[i].getProducto();
+        }
+        return catalogo;
+    }
+
+    public Producto[] buscarProductos(String texto) {
+        Producto[] encontrados = new Producto[cantidadProductos];
+        int cantidad = 0;
+        if (texto != null && !texto.isBlank()) {
+            String parte = texto.trim().toLowerCase(java.util.Locale.ROOT);
+            for (Producto producto : getCatalogo()) {
+                if (producto.getNombre().toLowerCase(java.util.Locale.ROOT).contains(parte)) {
+                    encontrados[cantidad] = producto;
+                    cantidad++;
+                }
+            }
+        }
+        Producto[] resultado = new Producto[cantidad];
+        for (int i = 0; i < cantidad; i++) {
+            resultado[i] = encontrados[i];
+        }
+        return resultado;
+    }
 
     public int getCantidadClientes() {
         // Devuelve cuántos clientes están registrados en este negocio.
@@ -52,6 +156,23 @@ public class Negocio {
 
         // Terminamos el recorrido sin encontrar coincidencias.
         return null;
+    }
+
+    // Validamos todos los campos antes de cambiar los datos del cliente.
+    public boolean guardarCliente(Cliente cliente, String nombre, String telefono, String respaldo,
+                                  String numeroRespaldo, Direccion direccion) {
+        if (nombre == null || nombre.isBlank() || telefono == null || telefono.isBlank()) return false;
+        if (cliente == null) {
+            return registrarCliente(new Cliente(nombre.trim(), telefono.trim(), respaldo, numeroRespaldo, direccion));
+        }
+        Cliente registrado = buscarCliente(telefono);
+        if (buscarCliente(cliente.getNumero()) != cliente || (registrado != null && registrado != cliente)) return false;
+        cliente.setNombre(nombre.trim());
+        cliente.setNumero(telefono.trim());
+        cliente.setPersonaRespaldo(respaldo == null || respaldo.isBlank() ? "N/A" : respaldo.trim());
+        cliente.setNumeroRespaldo(numeroRespaldo == null || numeroRespaldo.isBlank() ? "N/A" : numeroRespaldo.trim());
+        cliente.setDireccion(direccion);
+        return true;
     }
 
     public boolean registrarCliente(Cliente cliente) {
@@ -230,6 +351,14 @@ public boolean eliminarProducto(String nombre) {
                 inventario[j] = inventario[j + 1];
             }
 
+            // Liberamos también las posiciones que mostraban este producto.
+            for (int fila = 0; fila < estanteria.getFilas(); fila++) {
+                for (int columna = 0; columna < estanteria.getColumnas(); columna++) {
+                    if (estanteria.consultarPosicion(fila, columna) == registro.getProducto()) {
+                        estanteria.retirarProducto(fila, columna);
+                    }
+                }
+            }
             cantidadProductos--;
 
             // Limpiamos la posición que dejó de estar ocupada.

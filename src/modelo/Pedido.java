@@ -1,14 +1,15 @@
 package modelo;
 // Esta clase pertenece al paquete modelo.
-public class Pedido {
+public class Pedido implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final int numero;
     // Atributo: cada objeto Pedido tiene sus propios datos, private impide que se modifiquen los atributos desde otra clase, final indica que el número no cambia después de construir el pedido
     private Cliente cliente;
     // Cliente al que corresponde el pedido
-    private Detalle_pedido detalle1;
-    private Detalle_pedido detalle2;
-    private Detalle_pedido detalle3;
-    // Cada atributo guarda una referencia a un objeto Detalle_pedido, se dejan tres espacios como diseño de prototipo, un detalle puede representar varias unidades de un mismo producto
+    // Solo recorremos las líneas ocupadas del arreglo.
+    private final Detalle_pedido[] detalles = new Detalle_pedido[100];
+    private int cantidadDetalles;
     private boolean pagado = false;
     // todo pedido nuevo comienza sin pagar
     private long totalCobrado = 0;
@@ -23,10 +24,6 @@ public class Pedido {
         }
         this.numero = numero;
         // este this es el atributo, número es el parámetro recibido
-        this.detalle1 = null;
-        this.detalle2 = null;
-        this.detalle3 = null;
-        // null significa que aún no hay un detalle en dicho espacio, java lo asigna por defecto, se escribe para referencia
     }
     public Pedido(int numero, Cliente cliente) {
         // crea el pedido del cliente
@@ -43,14 +40,25 @@ public class Pedido {
     public int getNumero() {
         return numero;
     }
+    public int getCantidadDetalles() {
+        return cantidadDetalles;
+    }
+
+    public Detalle_pedido getDetalle(int indice) {
+        if (indice < 0 || indice >= cantidadDetalles) {
+            return null;
+        }
+        return detalles[indice];
+    }
+
     public Detalle_pedido getDetalle1() {
-        return detalle1;
+        return getDetalle(0);
     }
     public Detalle_pedido getDetalle2() {
-        return detalle2;
+        return getDetalle(1);
     }
     public Detalle_pedido getDetalle3() {
-        return detalle3;
+        return getDetalle(2);
     }
     public Cliente getCliente() {
         return cliente;
@@ -60,56 +68,27 @@ public class Pedido {
     // Estas son las operaciones
     public boolean agregarDetalle(Producto producto, int cantidad) {
 
-        // if (pagado) {
-            // no se puede agregar un detalle a un pedido ya pagado
-            // return false;
-        // }
-
-        if (pagado || estado != 'c') {
-    // Rechaza productos nuevos si el pedido ya está pagado
-    // o si dejó de estar en curso.
-            return false;
-        }
-        
-        // agrega una línea al pedido y devuelve true si la agrega y false si no, también recibe un objeto producto ya existente y la cantidad solicitrada
-        if (producto == null || cantidad <= 0) {
-            // no se construye el detalle si falta el producto o la cantidad es errónea, se usa ||, si una condición es verdadera se rechaza
+        if (pagado || estado != 'c' || producto == null || cantidad <= 0
+                || cantidadDetalles == detalles.length) {
             return false;
         }
 
-        if (detalle1 == null) {
-            detalle1 = new Detalle_pedido(producto, cantidad);
-            return true;
-        } else if (detalle2 == null) {
-            detalle2 = new Detalle_pedido(producto, cantidad);
-            return true;
-        } else if (detalle3 == null) {
-            detalle3 = new Detalle_pedido(producto, cantidad);
-            return true;
-        } else {
-            return false;
-        }
-        // se ocupan los tres espacios y no se sobreescribe ningún detalle
-        
+        Detalle_pedido detalle = new Detalle_pedido(producto, cantidad);
+        // Comprobamos que la cuenta se pueda representar antes de guardar la línea.
+        Math.addExact(calcularTotal(), detalle.getSubtotal());
+        detalles[cantidadDetalles] = detalle;
+        cantidadDetalles++;
+        return true;
     }
 
     public long getCantidadSolicitada(Producto producto) {
-        // cuenta cuantas unidades de un producto hay
-        long cantidadTotal = 0;
-
-        if (detalle1 != null && detalle1.getProducto() == producto) {
-            // verifica que detalle existe luego verifica que contenga el mismo objeto producto
-            cantidadTotal += detalle1.getCantidad();
+        long unidades = 0;
+        for (int i = 0; i < cantidadDetalles; i++) {
+            if (detalles[i].getProducto() == producto) {
+                unidades += detalles[i].getCantidad();
+            }
         }
-        if (detalle2 != null && detalle2.getProducto() == producto) {
-            cantidadTotal += detalle2.getCantidad();
-        }
-        if (detalle3 != null && detalle3.getProducto() == producto) {
-            cantidadTotal += detalle3.getCantidad();
-        }
-        return cantidadTotal;
-        // Se usa == para comparar el mismo objeto producto recuperado del inventario
-        // ej: si hay 10 unidades y el pedido ya tiene 3, solo deja añadir 7 más
+        return unidades;
     }
 
     public boolean isPagado() {
@@ -160,13 +139,20 @@ public boolean cancelar() {
             return;
         }
 
+        if (estado != 'c' || estaVacio() || total != calcularTotal()) {
+            throw new IllegalArgumentException("El pedido no se puede marcar como pagado.");
+        }
+        for (int i = 0; i < cantidadDetalles; i++) {
+            // Guardamos el precio de cada línea para que una venta cobrada conserve sus subtotales.
+            detalles[i].confirmarPrecio();
+        }
         totalCobrado = total;
         pagado = true;
     }
 
     public boolean estaVacio() {
         // indica si el pedido no tiene ningún detalle, es solo consulta, no hace cambios
-        return detalle1 == null && detalle2 == null && detalle3 == null;
+        return cantidadDetalles == 0;
         // devuelve true si los 3 espacios están vacíos, && indica que esas 3 condiciones deben cumplirse
     }
 
@@ -178,16 +164,9 @@ public boolean cancelar() {
         }
 
         long total = 0;
-        if (detalle1 != null) {
-            total += detalle1.getSubtotal();
+        for (int i = 0; i < cantidadDetalles; i++) {
+            total = Math.addExact(total, detalles[i].getSubtotal());
         }
-        if (detalle2 != null) {
-            total += detalle2.getSubtotal();
-        }
-        if (detalle3 != null) {
-            total += detalle3.getSubtotal();
-        }
-        // != null quiere decir que si hay un objeto, para no llamar métodos sobre null
         return total;
         // un pedido vacío retorna cero porque no se sumó ningún subtotal
     }
@@ -202,14 +181,8 @@ public boolean cancelar() {
     // override indica que este método sobreescribe el toString heredado
     public String toString() {
         String texto = "Pedido #" + numero;
-        if (detalle1 != null) {
-            texto += describirDetalle(detalle1);
-        }
-        if (detalle2 != null) {
-            texto += describirDetalle(detalle2);
-        }
-        if (detalle3 != null) {
-            texto += describirDetalle(detalle3);
+        for (int i = 0; i < cantidadDetalles; i++) {
+            texto += describirDetalle(detalles[i]);
         }
         return texto + "\nTotal: " + calcularTotal();
         // toString describe el objeto pero no imprime, solo devuelve un string, para imprimir se usaría println(pedido)
