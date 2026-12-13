@@ -7,18 +7,10 @@ import modelo.InventarioProductos;
 import modelo.Pedido;
 import modelo.Producto;
 
-public class Caja implements java.io.Serializable {
-    private static final long serialVersionUID = 1L;
-
+public class Caja {
 
     private long totalVentas = 0;
     // guarda el dinero recibido de las ventas. no incluye las vueltas al cliente
-
-    private String mensaje = "";
-
-    public String getMensaje() {
-        return mensaje;
-    }
 
     public long getTotalVentas() {
         // consilta las ventas desde Main.java
@@ -34,22 +26,22 @@ public class Caja implements java.io.Serializable {
     public boolean cobrar(Pedido pedido, Negocio negocio,
                           long recibido) {
 
-        if (negocio == null || pedido == null || pedido.estaVacio()) {
+        if (pedido == null || pedido.estaVacio()) {
             // si no existe pedido, || evita llamar a estaVacio() sobre null
-            mensaje = "Debe existir un pedido con productos.";
+            System.out.println("Debe existir un pedido con productos.");
             return false;
         }
 
         if (pedido.getEstado() != 'c') {
         // Solo se cobra si el pedido está en curso.
         // Si fue entregado o cancelado, rechazamos la operación.
-            mensaje = "No se puede cobrar un pedido entregado o cancelado.";
+            System.out.println("No se puede cobrar un pedido entregado o cancelado.");
             return false;
         }
 
         if (pedido.isPagado()) {
             // evita que se cobre doble y se descuenten existencias doble
-            mensaje = "Este pedido ya fue pagado.";
+            System.out.println("Este pedido ya fue pagado.");
             return false;
         }
 
@@ -57,29 +49,36 @@ public class Caja implements java.io.Serializable {
         long nuevasVentas;
 
         try {
-            for (int i = 0; i < pedido.getCantidadDetalles(); i++) {
-                validarDetalle(pedido.getDetalle(i), pedido, negocio);
-            }
-            total = pedido.calcularTotal();
+            total = validarDetalle(
+                // comprueba los 3 detalles antes de modificar el inventario, los espacios vacío apórtan cero
+                    pedido.getDetalle1(), pedido, negocio);
+
+            total = Math.addExact(total,
+                    validarDetalle(pedido.getDetalle2(), pedido, negocio));
+
+            total = Math.addExact(total,
+                    validarDetalle(pedido.getDetalle3(), pedido, negocio));
+
             nuevasVentas = Math.addExact(totalVentas, total);
             // calcula cuanto lleva vendido, no modifica todavía el atributo totalVentas
 
         } catch (IllegalArgumentException | ArithmeticException error) {
-            mensaje = "No se pudo cobrar: " + error.getMessage();
+            System.out.println("No se pudo cobrar: " + error.getMessage());
             // detecta problemas de validación o desbordamiento numérico, aún no afecta inventario
             return false;
         }
 
         if (recibido < total) {
             // si el dinero recibido es insuficiente, no se cobra y no se descuentan existencias, también evita cantidades negativas
-            mensaje = "Dinero insuficiente. Total a pagar: " + total;
+            System.out.println(
+                    "Dinero insuficiente. Total a pagar: " + total);
             return false;
         }
 
         // Ya se validaron todos los detalles y el dinero recibido.
         for (int i = 0; i < negocio.getCantidadProductos(); i++) {
             InventarioProductos actual = negocio.getInventario(i);
-            // Suma las unidades de este producto en todos los detalles.
+            // Suma las unidades de este producto en los tres detalles.
             long unidades = pedido.getCantidadSolicitada(actual.getProducto());
             if (unidades > 0) {
                 // Se descuenta una sola vez por producto, aunque aparezca repetido.
@@ -93,18 +92,22 @@ public class Caja implements java.io.Serializable {
         totalVentas = nuevasVentas;
         // actualiza el total de ventas
 
-        mensaje = "Pago registrado. Pedido #" + pedido.getNumero()
-                + "\nTotal: " + total + "\nRecibido: " + recibido + "\nCambio: " + (recibido - total);
+        System.out.println("Pago registrado. Pedido #" + pedido.getNumero());
+        // muestra el resumen del pago
+        System.out.println("Total: " + total);
+        System.out.println("Recibido: " + recibido);
+        System.out.println("Cambio: " + (recibido - total));
+
         return true;
     }
 
-    private void validarDetalle(Detalle_pedido detalle, Pedido pedido,
+    private long validarDetalle(Detalle_pedido detalle, Pedido pedido,
                                 Negocio negocio) {
-        // este método solo se utiliza dentro de Caja, comprueba un detalle antes del cobro
+        // este método solo se utiliza dentro de Caja, comprueba un detalle y devuelve el subtiotal
 
         if (detalle == null) {
             // si el detalle es null, no hay producto ni cantidad, no se cobra nada
-            return;
+            return 0;
         }
 
         Producto producto = detalle.getProducto();
@@ -132,5 +135,9 @@ public class Caja implements java.io.Serializable {
                     "Stock insuficiente: " + producto.getNombre());
         }
 
+        return Math.multiplyExact(
+                producto.getPrecioPesos(),
+                (long) detalle.getCantidad());
+                // calcula el precio de acuerdo a la cantidad, multiplyExact detecta si el resultado cabe en una variable tipo long
     }
 }

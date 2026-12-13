@@ -1,8 +1,6 @@
 package modelo;
 // Esta clase pertenece al paquete modelo.
-public class Direccion implements java.io.Serializable {
-    private static final long serialVersionUID = 1L;
-
+public class Direccion{
     
     //atributos
     private String direccion;
