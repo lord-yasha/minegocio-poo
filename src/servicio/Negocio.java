@@ -42,6 +42,16 @@ public class Negocio implements java.io.Serializable {
     private int cantidadPedidos;
     private final Estanteria estanteria = new Estanteria(3, 4);
 
+    //guarda las materias primas del negocio junto con el resto de datos
+    private InventarioPrimo inventarioPrimo = new InventarioPrimo();
+
+        public InventarioPrimo getInventarioPrimo() {
+            if (inventarioPrimo == null) {
+                inventarioPrimo = new InventarioPrimo();
+        }
+        return inventarioPrimo;
+    }
+
     public Estanteria getEstanteria() {
         return estanteria;
     }
@@ -371,4 +381,55 @@ public boolean eliminarProducto(String nombre) {
     return false;
 }
 
+//comprueba si ya existe otro producto con el mismo codigo
+public boolean existeCodigo(String codigo, Producto ignorar) {
+    if (codigo == null || codigo.isBlank() || codigo.trim().equalsIgnoreCase("N/A")) {
+        return false;
+    }
+    String buscado = codigo.trim();
+    for (int i = 0; i < cantidadProductos; i++) {
+        Producto p = inventario[i].getProducto();
+        if (p != ignorar && p.getCodigo().trim().equalsIgnoreCase(buscado)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Al sumar existencias de un producto con receta, verifica y descuenta los ingredientes de InventarioPrimo
+//devuelve null si todo salio bien, o el mensaje con los ingredientes faltantes si no alcanza
+public String producirYAgregarInventario(InventarioProductos registro, int cantidadAProducir) {
+    Producto prod = registro.getProducto();
+    modelo.Receta receta = prod.getReceta();
+    if (receta != null && !receta.estaVacia()) {
+        StringBuilder faltantes = new StringBuilder();
+        java.text.DecimalFormat df = new java.text.DecimalFormat("#,##0.##");
+        for (java.util.Map.Entry<String, Double> entry : receta.getIngredientesBase().entrySet()) {
+            String nombreMat = entry.getKey();
+            double requeridoTotal = entry.getValue() * cantidadAProducir;
+            modelo.MaterialPrimo mat = inventarioPrimo.buscarPorNombre(nombreMat);
+            if (mat == null) {
+                faltantes.append("- ").append(nombreMat).append(": falta ").append(df.format(requeridoTotal)).append(" (no registrado)\n");
+            } else if (mat.getCantidadBase() + 1e-6 < requeridoTotal) {
+                double falta = requeridoTotal - mat.getCantidadBase();
+                faltantes.append("- ").append(nombreMat).append(": faltan ").append(df.format(falta)).append(" ").append(mat.getUnidadBase()).append("\n");
+            }
+        }
+        if (faltantes.length() > 0) {
+            return "No alcanza el Inventario Primo para agregar " + cantidadAProducir + " unidades.\nIngredientes faltantes:\n" + faltantes;
+        }
+        try {
+            for (java.util.Map.Entry<String, Double> entry : receta.getIngredientesBase().entrySet()) {
+                modelo.MaterialPrimo mat = inventarioPrimo.buscarPorNombre(entry.getKey());
+                mat.restarCantidad(entry.getValue() * cantidadAProducir, mat.getUnidadBase());
+            }
+        } catch (excepciones.CantidadInvalidaException ex) {
+            return ex.getMessage();
+        }
+    }
+    if (!registro.agregarStock(cantidadAProducir)) {
+        return "No se pudo agregar al inventario.";
+    }
+    return null;
+}
 }

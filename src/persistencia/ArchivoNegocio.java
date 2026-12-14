@@ -39,7 +39,7 @@ public class ArchivoNegocio implements AutoCloseable {
         try (ObjectInputStream entrada = new ObjectInputStream(Files.newInputStream(archivo))) {
             // Al leer el archivo, permitimos las clases que usamos para guardar los datos del negocio.
             entrada.setObjectInputFilter(ObjectInputFilter.Config.createFilter(
-                    "modelo.*;servicio.Negocio;servicio.Caja;java.lang.String;!*"));
+                    "modelo.*;servicio.Negocio;servicio.Caja;servicio.InventarioPrimo;java.lang.String;java.lang.Number;java.lang.Double;java.util.ArrayList;java.util.LinkedHashMap;java.util.HashMap;!*"));
             Object contenido = entrada.readObject();
             if (!(contenido instanceof Negocio)) throw new IOException("El archivo no contiene un negocio.");
             return (Negocio) contenido;

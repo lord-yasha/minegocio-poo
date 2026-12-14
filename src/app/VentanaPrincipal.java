@@ -37,13 +37,23 @@ public class VentanaPrincipal extends JFrame {
     private final CardLayout tarjetas = new CardLayout();
     private final JPanel contenido = new JPanel(tarjetas);
     private final PanelProductos panelProductos;
+    private final PanelInventario panelInventario;
+    private final PanelInventarioPrimo panelInventarioPrimo;
     private Pedido pedidoActual;
 
     public VentanaPrincipal(Negocio negocio, ArchivoNegocio archivo) {
         this.negocio = negocio;
         caja = negocio.getCaja();
         panelProductos = new PanelProductos(negocio);
+        panelInventario = new PanelInventario(negocio);
+        panelInventarioPrimo = new PanelInventarioPrimo(negocio);
         setTitle("MiNegocio");
+        // Carga el logo desde src/recursos/logo.png y lo asigna como ícono de la ventana.
+java.net.URL urlLogo = getClass().getResource("/recursos/logo.png");
+if (urlLogo != null) {
+    javax.swing.ImageIcon iconoLogo = new javax.swing.ImageIcon(urlLogo);
+    setIconImage(iconoLogo.getImage());
+}
         // Decidimos cuándo cerrar la ventana. Si falla el guardado, queda abierta para volver a intentar.
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
@@ -65,13 +75,16 @@ public class VentanaPrincipal extends JFrame {
 
         JPanel navegacion = new JPanel(new GridLayout(0, 1, 8, 8));
         navegacion.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 10));
+        
         JLabel nombre = new JLabel("MiNegocio");
         nombre.setFont(nombre.getFont().deriveFont(Font.BOLD, 18f));
         navegacion.add(nombre);
         agregarBoton(navegacion, "Pedidos", "Pedidos");
         agregarBoton(navegacion, "Caja", "Caja");
         agregarBoton(navegacion, "Clientes", "Clientes");
-        agregarBoton(navegacion, "Productos e inventario", "Productos");
+        agregarBoton(navegacion, "Productos", "Productos");
+        agregarBoton(navegacion, "Inventario", "Inventario");
+        agregarBoton(navegacion, "Inventario Primo", "InventarioPrimo");
         JPanel lateral = new JPanel(new BorderLayout());
         lateral.add(navegacion, BorderLayout.NORTH);
         add(lateral, BorderLayout.WEST);
@@ -80,6 +93,8 @@ public class VentanaPrincipal extends JFrame {
         contenido.add(crearPanelCaja(), "Caja");
         contenido.add(crearPanelClientes(), "Clientes");
         contenido.add(crearPanelProductos(), "Productos");
+        contenido.add(crearPanelInventario(), "Inventario");
+        contenido.add(crearPanelInventarioPrimo(), "InventarioPrimo");
         add(contenido, BorderLayout.CENTER);
         tarjetas.show(contenido, "Productos");
     }
@@ -89,6 +104,8 @@ public class VentanaPrincipal extends JFrame {
         // Al pulsar el botón, actualizamos los datos de esa sección antes de mostrarla.
         boton.addActionListener(evento -> {
             if (tarjeta.equals("Productos")) panelProductos.actualizarTabla();
+            if (tarjeta.equals("Inventario")) panelInventario.actualizarTabla();
+            if (tarjeta.equals("InventarioPrimo")) panelInventarioPrimo.actualizarTabla();
             if (tarjeta.equals("Pedidos")) actualizarSelector();
             if (tarjeta.equals("Caja")) actualizarCaja();
             if (tarjeta.equals("Clientes")) actualizarClientes();
@@ -100,10 +117,26 @@ public class VentanaPrincipal extends JFrame {
     private JPanel crearPanelProductos() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        panel.add(titulo("Productos e inventario"), BorderLayout.NORTH);
+        panel.add(titulo("Productos"), BorderLayout.NORTH);
         panel.add(panelProductos, BorderLayout.CENTER);
         return panel;
     }
+
+    private JPanel crearPanelInventario() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        panel.add(titulo("Inventario"), BorderLayout.NORTH);
+        panel.add(panelInventario, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JPanel crearPanelInventarioPrimo() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        panel.add(titulo("Inventario Primo"), BorderLayout.NORTH);
+        panel.add(panelInventarioPrimo, BorderLayout.CENTER);
+        return panel;
+   }
 
     private JPanel crearPanelPedidos() {
         JPanel panel = new JPanel(new BorderLayout(8, 8));

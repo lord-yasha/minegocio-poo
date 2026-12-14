@@ -1,6 +1,6 @@
 package modelo;
-// Esta clase pertenece al paquete modelo.
-public abstract class Producto implements java.io.Serializable {
+
+public abstract class Producto implements java.io.Serializable, Inventariable {
     private static final long serialVersionUID = 1L;
 
     //atributos
@@ -9,6 +9,8 @@ public abstract class Producto implements java.io.Serializable {
     private long precioPesos;
     private String descripcion = "N/A";
     private boolean esTemporada = false; 
+    private long costo = 0;
+    private Receta receta = null;
 
     //constructor
     public Producto(String nombre, String codigo, long precioPesos, String descripcion, boolean esTemporada) {
@@ -81,4 +83,28 @@ public abstract class Producto implements java.io.Serializable {
     
     // Cada subclase presenta sus propios datos.
     public abstract String describir();
+    public long getCosto() {
+    return costo;
+}
+
+public void setCosto(long costo) {
+    if (costo < 0) {
+        throw new IllegalArgumentException("El costo no puede ser negativo.");
+    }
+    this.costo = costo;
+}
+
+public Receta getReceta() {
+    return receta;
+}
+
+public void setReceta(Receta receta) {
+    this.receta = receta;
+}
+
+//implementación de la interfaz Inventariable
+@Override
+public String getResumenInventario() {
+    return nombre + " (Código: " + codigo + ") - $" + getPrecioPesos();
+}
 }
